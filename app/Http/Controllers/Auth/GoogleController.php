@@ -81,6 +81,7 @@ class GoogleController extends Controller
                     return redirect()->route('gugusta.dashboard');
 
                 case 'koorprodi':
+                case 'kaprodi':
                     return redirect()->route('koorprodi.dashboard');
 
                 case 'dospem':
