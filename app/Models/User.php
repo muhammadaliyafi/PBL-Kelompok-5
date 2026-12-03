@@ -28,6 +28,7 @@ class User extends Authenticatable
         'keahlian',
         'password',
         'role',
+        'google_id',
     ];
 
     /**

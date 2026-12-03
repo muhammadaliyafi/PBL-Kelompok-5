@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\GoogleSsoIntegrationTest" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" tests="5" assertions="22" errors="0" failures="0" skipped="0" time="0.939867">
+    <testcase name="test_redirect_ke_halaman_oauth_google" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" line="32" class="Tests\Feature\GoogleSsoIntegrationTest" classname="Tests.Feature.GoogleSsoIntegrationTest" assertions="4" time="0.449732">
+      <system-out>
+
+</system-out>
+    </testcase>
+    <testcase name="test_callback_google_menolak_email_non_politala" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" line="47" class="Tests\Feature\GoogleSsoIntegrationTest" classname="Tests.Feature.GoogleSsoIntegrationTest" assertions="4" time="0.033379"/>
+    <testcase name="test_callback_google_mahasiswa_baru_otomatis_registrasi_dan_pisah_nim" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" line="58" class="Tests\Feature\GoogleSsoIntegrationTest" classname="Tests.Feature.GoogleSsoIntegrationTest" assertions="4" time="0.040320"/>
+    <testcase name="test_callback_google_sinkronisasi_akun_lama_dan_redirect_sesuai_role" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" line="80" class="Tests\Feature\GoogleSsoIntegrationTest" classname="Tests.Feature.GoogleSsoIntegrationTest" assertions="6" time="0.384980"/>
+    <testcase name="test_callback_google_menangani_exception_dengan_aman" file="D:\Tugas kuliah\SEMS 3\PWL\Laravel_PWL\b_k5_sistem-informasi-proposal-ta-prodi\tests\Feature\GoogleSsoIntegrationTest.php" line="108" class="Tests\Feature\GoogleSsoIntegrationTest" classname="Tests.Feature.GoogleSsoIntegrationTest" assertions="4" time="0.031456"/>
+  </testsuite>
+</testsuites>
