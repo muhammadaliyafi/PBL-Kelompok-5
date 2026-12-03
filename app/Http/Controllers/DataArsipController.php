@@ -1,51 +1,265 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Koorprodi;
 
+use App\Http\Controllers\Controller;
+use App\Models\ArsipJudul;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-class DataArsipController extends Controller
+class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        // Mengambil inputan filter dari halaman
-        $search = $request->input('search');
-        $topik  = $request->input('topik');
-        $tahun  = $request->input('tahun');
+        // 1. Statistik Dasar Mahasiswa & Dosen
+        $totalMahasiswa = DB::table('users')->where('role', 'mahasiswa')->count();
+        $dosenRaw = DB::table('users')->whereIn('role', ['dosen', 'dospem'])->get();
+        $totalDosen = $dosenRaw->count();
 
-        // Query Dasar
-        $query = DB::table('arsip_juduls');
+        // Hitung jumlah bimbingan aktif per dosen dari tabel plotings
+        $bimbinganPerDosen = collect();
+        $totalTerploting = 0;
 
-        // Filter Pencarian (Nama, NIM, atau Judul)
-        if (!empty($search)) {
+        if (Schema::hasTable('plotings')) {
+            $bimbinganPerDosen = DB::table('plotings')
+                ->select('dospem_id', DB::raw('count(*) as total'))
+                ->whereNotNull('dospem_id')
+                ->groupBy('dospem_id')
+                ->pluck('total', 'dospem_id');
+
+            $totalTerploting = $bimbinganPerDosen->sum();
+        }
+
+        // Rata-rata beban riil (mahasiswa yang sudah terploting / jumlah dosen)
+        $avgBeban = $totalDosen > 0 ? round($totalTerploting / $totalDosen, 1) : 0;
+
+        // 2. Tren Topik & Topik Paling Diminati (prioritas pengajuan aktif, fallback ke arsip)
+        $topikStats = collect();
+
+        if (Schema::hasTable('pengajuan_topiks') && Schema::hasColumn('pengajuan_topiks', 'nama_topik')) {
+            $topikStats = DB::table('pengajuan_topiks')
+                ->select('nama_topik as topik', DB::raw('count(*) as total'))
+                ->whereNotNull('nama_topik')
+                ->where('nama_topik', '!=', '')
+                ->groupBy('nama_topik')
+                ->orderByDesc('total')
+                ->get();
+        }
+
+        if ($topikStats->isEmpty() && Schema::hasColumn('arsip_juduls', 'topik')) {
+            $topikStats = ArsipJudul::select('topik', DB::raw('count(*) as total'))
+                ->whereNotNull('topik')
+                ->where('topik', '!=', '')
+                ->groupBy('topik')
+                ->orderByDesc('total')
+                ->get();
+        }
+
+        $topikTerbanyak = $topikStats->first()->topik ?? 'Belum Ada Data';
+
+        $chartTopikLabels = $topikStats->pluck('topik')->toArray();
+        $chartTopikData = $topikStats->pluck('total')->toArray();
+
+        if (empty($chartTopikLabels)) {
+            $chartTopikLabels = ['Sistem Informasi', 'IoT', 'Pengembangan Game', 'VR/AR', 'Data Mining / SPK'];
+            $chartTopikData = [0, 0, 0, 0, 0];
+        }
+
+        // 3. Susun Data Dosen & Proporsi Beban Bimbingan Riil (Tanpa Batas Kuota)
+        $maxBimbingan = $bimbinganPerDosen->max() ?: 1;
+
+        $dosenList = $dosenRaw->map(function ($dosen) use ($bimbinganPerDosen, $totalTerploting, $maxBimbingan) {
+            $jumlahBimbingan = $bimbinganPerDosen[$dosen->id] ?? 0;
+            $persenProporsi = $totalTerploting > 0 ? round(($jumlahBimbingan / $totalTerploting) * 100, 1) : 0;
+            $persenBar = $jumlahBimbingan > 0 ? round(($jumlahBimbingan / $maxBimbingan) * 100) : 0;
+
+            $dosen->total_bimbingan = $jumlahBimbingan;
+            $dosen->persen_proporsi = $persenProporsi;
+            $dosen->persen_bar = $persenBar;
+
+            return $dosen;
+        })->sortByDesc('total_bimbingan')->values();
+
+        $chartDosenLabels = $dosenList->map(fn($d) => $d->nama ?? $d->name ?? 'Dosen')->toArray();
+        $chartDosenData = $dosenList->map(fn($d) => $d->total_bimbingan)->toArray();
+
+        return view('koorprodi.dashboard', compact(
+            'totalMahasiswa',
+            'totalDosen',
+            'totalTerploting',
+            'avgBeban',
+            'topikTerbanyak',
+            'dosenList',
+            'chartTopikLabels',
+            'chartTopikData',
+            'chartDosenLabels',
+            'chartDosenData'
+        ));
+    }
+
+    /**
+     * Helper Query Rekapitulasi Progres Seluruh Mahasiswa TA
+     */
+    private function buildRekapQuery(Request $request)
+    {
+        $search = trim((string)$request->input('search'));
+        $statusFilter = $request->input('status');
+        $topikFilter = $request->input('topik');
+        $tahunFilter = $request->input('tahun');
+
+        $query = DB::table('users as mhs')
+            ->leftJoin('pengajuan_topiks as pt', 'mhs.id', '=', 'pt.user_id')
+            ->leftJoin('plotings as pl', 'mhs.id', '=', 'pl.mahasiswa_id')
+            ->leftJoin('users as dsn', 'pl.dospem_id', '=', 'dsn.id')
+            ->leftJoin('pengajuan_juduls as pj', 'mhs.id', '=', 'pj.user_id')
+            ->where('mhs.role', 'mahasiswa')
+            ->select(
+                'mhs.id as mahasiswa_id',
+                'mhs.nama as nama_mahasiswa',
+                'mhs.nim',
+                'pt.kode_topik',
+                'pt.nama_topik',
+                'pt.nilai_v',
+                'dsn.nama as nama_dospem',
+                'dsn.nip as nip_dospem',
+                'pj.judul_ta',
+                'pj.status as status_judul',
+                'pj.updated_at as tanggal_update'
+            );
+
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('nama', 'like', '%' . $search . '%')
-                    ->orWhere('nim', 'like', '%' . $search . '%');
+                $q->where('mhs.nama', 'like', "\%{$search}%")
+                    ->orWhere('mhs.nim', 'like', "%{$search}%")
+                    ->orWhere('pj.judul_ta', 'like', "%{$search}%")
+                    ->orWhere('dsn.nama', 'like', "%{$search}%");
             });
         }
 
-        // Filter Dropdown Topik
-        if (!empty($topik)) {
-            $query->where('topik', $topik);
+        if (!empty($topikFilter)) {
+            $query->where('pt.nama_topik', $topikFilter);
         }
 
-        // Filter Dropdown Tahun
-        if (!empty($tahun)) {
-            $query->where('tahun', $tahun);
+        if (!empty($tahunFilter)) {
+            $query->whereYear('pt.created_at', $tahunFilter);
         }
 
-        // Ambil data hasil filter dengan urutan terbaru
-        $arsip = $query->orderBy('tahun', 'desc')->paginate(10);
+        if (!empty($statusFilter)) {
+            match ($statusFilter) {
+                'belum_topik'      => $query->whereNull('pt.id'),
+                'menunggu_ploting' => $query->whereNotNull('pt.id')->whereNull('pl.id'),
+                'menunggu_judul'   => $query->whereNotNull('pl.id')->whereNull('pj.id'),
+                'menunggu_dospem'  => $query->whereIn('pj.status', ['Menunggu Dospem', 'Sedang Diperiksa Dospem']),
+                'revisi'           => $query->whereIn('pj.status', ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA']),
+                'disetujui_dospem' => $query->where('pj.status', 'Disetujui Dospem'),
+                'sah'              => $query->whereIn('pj.status', ['ACC Final', 'Disetujui']),
+                default            => null,
+            };
+        }
 
-        // Ambil list unik Topik dan Tahun untuk dropdown filter
-        $list_topik = DB::table('arsip_juduls')->distinct()->pluck('topik');
-        $list_tahun = DB::table('arsip_juduls')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
+        return $query->orderBy('mhs.nim', 'asc');
+    }
 
-        // Total Statistik Ringkas
-        $total_arsip = DB::table('arsip_juduls')->count();
+    /**
+     * Skenario 2: Monitoring Progres Mahasiswa
+     */
+    public function rekapitulasi(Request $request)
+    {
+        $rekapList = $this->buildRekapQuery($request)->get()->map(function ($row) {
+            if (!$row->nama_topik) {
+                $row->status_progres = 'Belum Pilih Topik';
+                $row->badge_color = 'bg-slate-100 text-slate-600 border-slate-200';
+            } elseif (!$row->nama_dospem) {
+                $row->status_progres = 'Menunggu Plotting Dospem';
+                $row->badge_color = 'bg-amber-50 text-amber-700 border-amber-200';
+            } elseif (!$row->judul_ta) {
+                $row->status_progres = 'Sudah Diploting (Belum Ajukan Judul)';
+                $row->badge_color = 'bg-sky-50 text-sky-700 border-sky-200';
+            } elseif (in_array($row->status_judul, ['ACC Final', 'Disetujui'])) {
+                $row->status_progres = 'Sah / ACC Final';
+                $row->badge_color = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            } elseif ($row->status_judul === 'Disetujui Dospem') {
+                $row->status_progres = 'Disetujui Dospem (Menunggu Verifikasi Gugus TA)';
+                $row->badge_color = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            } elseif (in_array($row->status_judul, ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA'])) {
+                $row->status_progres = 'Revisi / Ditolak';
+                $row->badge_color = 'bg-rose-50 text-rose-700 border-rose-200';
+            } else {
+                $row->status_progres = $row->status_judul ?? 'Menunggu Dospem';
+                $row->badge_color = 'bg-blue-50 text-blue-700 border-blue-200';
+            }
 
-        return view('data_arsip', compact('arsip', 'list_topik', 'list_tahun', 'total_arsip'));
+            return $row;
+        });
+
+        $listTopik = DB::table('bank_topiks')->orderBy('kode_topik')->pluck('nama_topik');
+        $listTahun = DB::table('pengajuan_topiks')
+            ->selectRaw('YEAR(created_at) as tahun')
+            ->whereNotNull('created_at')
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun');
+
+        if ($listTahun->isEmpty()) {
+            $listTahun = collect([date('Y')]);
+        }
+
+        return view('koorprodi.rekapitulasi', compact('rekapList', 'listTopik', 'listTahun'));
+    }
+
+    /**
+     * Skenario 5: Ekspor Laporan Rekapitulasi (Format Excel CSV)
+     */
+    public function exportRekapitulasi(Request $request)
+    {
+        $data = $this->buildRekapQuery($request)->get();
+        $filename = 'Laporan_Rekapitulasi_TA_Politala_' . date('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($data) {
+            $file = fopen('php://output', 'w');
+            // UTF-8 BOM agar Excel langsung memisahkan kolom dengan rapi
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($file, [
+                'No',
+                'NIM',
+                'Nama Mahasiswa',
+                'Kode Topik',
+                'Bidang Topik',
+                'Skor SPK (V)',
+                'Dosen Pembimbing',
+                'NIP Dosen',
+                'Judul Tugas Akhir',
+                'Status Validasi',
+            ], ';');
+
+            foreach ($data as $index => $row) {
+                $statusText = $row->status_judul
+                    ?? ($row->nama_dospem ? 'Belum Ajukan Judul' : ($row->nama_topik ? 'Menunggu Plotting' : 'Belum Pilih Topik'));
+
+                fputcsv($file, [
+                    $index + 1,
+                    $row->nim ?? '-',
+                    $row->nama_mahasiswa ?? '-',
+                    $row->kode_topik ?? '-',
+                    $row->nama_topik ?? 'Belum Memilih',
+                    $row->nilai_v ?? '-',
+                    $row->nama_dospem ?? 'Belum Diploting',
+                    $row->nip_dospem ?? '-',
+                    $row->judul_ta ?? 'Belum Mengajukan Judul',
+                    $statusText,
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

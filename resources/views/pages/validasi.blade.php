@@ -1,693 +1,368 @@
-@extends('layout.dosen')
-
-@section('title', 'Verifikasi Judul')
-
-@section('content')
-    <style>
-        .verification-page {
-            font-family: Arial, sans-serif;
-            color: #172b4d;
-        }
-
-        .verification-page * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        .page-heading {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 24px;
-        }
-
-        .heading-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 52px;
-            height: 52px;
-            flex-shrink: 0;
-            border-radius: 14px;
-            color: #2563eb;
-            background: #eaf2ff;
-            font-size: 25px;
-        }
-
-        .page-heading h1 {
-            margin: 0 0 7px;
-            font-size: 25px;
-            color: #172b4d;
-        }
-
-        .page-heading p {
-            margin: 0;
-            color: #718096;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 15px;
-            margin-bottom: 24px;
-        }
-
-        .summary-card {
-            padding: 18px;
-            background: #fff;
-            border: 1px solid #e5eaf2;
-            border-radius: 13px;
-        }
-
-        .summary-label {
-            color: #718096;
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .summary-number {
-            margin-top: 10px;
-            font-size: 27px;
-            font-weight: 700;
-            color: #172b4d;
-        }
-
-        .filter-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-
-        .filter-bar h2 {
-            margin: 0;
-            font-size: 18px;
-        }
-
-        .filter-bar p {
-            margin: 6px 0 0;
-            color: #718096;
-            font-size: 12px;
-        }
-
-        .search-input {
-            width: 290px;
-            max-width: 100%;
-            padding: 11px 13px;
-            border: 1px solid #d7dfeb;
-            border-radius: 9px;
-            outline: none;
-            background: #fff;
-            color: #172b4d;
-            font-size: 13px;
-        }
-
-        .search-input:focus,
-        .form-control:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
-        }
-
-        .table-card {
-            overflow: hidden;
-            background: #fff;
-            border: 1px solid #e5eaf2;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(20, 45, 90, .04);
-        }
-
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .verification-page table {
-            width: 100%;
-            min-width: 850px;
-            border-collapse: collapse;
-        }
-
-        .verification-page th {
-            padding: 15px 17px;
-            background: #f3f7ff;
-            color: #526581;
-            text-align: left;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        .verification-page td {
-            padding: 15px 17px;
-            border-top: 1px solid #edf0f5;
-            color: #344563;
-            font-size: 13px;
-            vertical-align: middle;
-        }
-
-        .verification-page tbody tr:hover {
-            background: #f9fbff;
-        }
-
-        .student-name {
-            font-weight: 700;
-            color: #172b4d;
-        }
-
-        .student-nim {
-            margin-top: 5px;
-            color: #8290a5;
-            font-size: 11px;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 7px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .status-waiting {
-            color: #526174;
-            background: #eef2f7;
-        }
-
-        .status-approved {
-            color: #15803d;
-            background: #dcfce7;
-        }
-
-        .status-revision {
-            color: #a16207;
-            background: #fef3c7;
-        }
-
-        .status-rejected {
-            color: #b91c1c;
-            background: #fee2e2;
-        }
-
-        .btn {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 13px;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-            transition: .2s ease;
-            white-space: nowrap;
-        }
-
-        .btn:hover {
-            filter: brightness(.96);
-            transform: translateY(-1px);
-        }
-
-        .btn-blue {
-            color: #fff;
-            background: #2563eb;
-            border-color: #2563eb;
-        }
-
-        .btn-acc {
-            color: #fff;
-            background: #16a34a;
-            border-color: #16a34a;
-        }
-
-        .btn-revisi {
-            color: #854d0e;
-            background: #facc15;
-            border-color: #facc15;
-        }
-
-        .btn-tolak {
-            color: #fff;
-            background: #dc2626;
-            border-color: #dc2626;
-        }
-
-        .btn-gray {
-            color: #475569;
-            background: #eef2f7;
-            border-color: #e2e8f0;
-        }
-
-        .empty-row {
-            padding: 30px !important;
-            text-align: center;
-            color: #94a3b8 !important;
-        }
-
-        .activity-card {
-            margin-top: 24px;
-            padding: 20px;
-            background: #fff;
-            border: 1px solid #e5eaf2;
-            border-radius: 14px;
-        }
-
-        .activity-card h2 {
-            margin: 0 0 15px;
-            font-size: 17px;
-        }
-
-        .activity-item {
-            padding: 12px 0;
-            border-top: 1px solid #edf0f5;
-            font-size: 12px;
-            line-height: 1.6;
-            color: #526174;
-        }
-
-        .activity-item:first-of-type {
-            border-top: 0;
-        }
-
-        .activity-time {
-            display: block;
-            margin-top: 4px;
-            color: #94a3b8;
-            font-size: 11px;
-        }
-
-        /* Modal */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            background: rgba(15, 23, 42, .55);
-        }
-
-        .modal-overlay.show {
-            display: flex;
-        }
-
-        .modal-box {
-            width: 100%;
-            max-width: 650px;
-            max-height: 90vh;
-            overflow-y: auto;
-            padding: 25px;
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(15, 23, 42, .2);
-        }
-
-        .modal-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .modal-header h2 {
-            margin: 0 0 7px;
-            font-size: 21px;
-        }
-
-        .modal-header p {
-            margin: 0;
-            color: #718096;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
-        .modal-close {
-            width: 35px;
-            height: 35px;
-            border: 0;
-            border-radius: 9px;
-            background: #eef2f7;
-            color: #475569;
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .detail-item {
-            padding: 13px;
-            border: 1px solid #e8edf5;
-            border-radius: 10px;
-            background: #fafcff;
-        }
-
-        .detail-item.full {
-            grid-column: 1 / -1;
-        }
-
-        .detail-label {
-            margin-bottom: 7px;
-            color: #8290a5;
-            font-size: 11px;
-        }
-
-        .detail-value {
-            color: #172b4d;
-            font-size: 13px;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .form-group {
-            margin-top: 17px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #344563;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .form-control {
-            display: block;
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #d7dfeb;
-            border-radius: 9px;
-            outline: none;
-            color: #172b4d;
-            background: #fff;
-            font-size: 13px;
-        }
-
-        textarea.form-control {
-            min-height: 90px;
-            resize: vertical;
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 9px;
-            margin-top: 22px;
-            padding-top: 17px;
-            border-top: 1px solid #edf0f5;
-        }
-
-        .modal-message {
-            display: none;
-            margin-top: 14px;
-            padding: 11px 13px;
-            border-radius: 8px;
-            background: #fee2e2;
-            color: #b91c1c;
-            font-size: 12px;
-        }
-
-        .modal-message.show {
-            display: block;
-        }
-
-        @media (max-width: 900px) {
-            .summary-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 600px) {
-            .summary-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
-            .summary-card {
-                padding: 14px;
-            }
-
-            .summary-number {
-                font-size: 23px;
-            }
-
-            .page-heading h1 {
-                font-size: 21px;
-            }
-
-            .search-input {
-                width: 100%;
-            }
-
-            .filter-bar {
-                align-items: stretch;
-            }
-
-            .filter-bar>div {
-                width: 100%;
-            }
-
-            .detail-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .detail-item.full {
-                grid-column: auto;
-            }
-
-            .modal-box {
-                padding: 19px;
-            }
-        }
-    </style>
-
-    <div class="verification-page">
-
-        <div class="page-heading">
-            <div class="heading-icon">✓</div>
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Judul - Dosen Pembimbing | SIPETA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased" style="font-family: Arial, Helvetica, sans-serif;">
+
+    <div class="flex min-h-screen w-full">
+
+        <!-- SIDEBAR DOSEN (Ukuran & bentuk 100% identik dengan layout/dosen.blade.php) -->
+        <aside
+            class="w-[245px] min-w-[245px] h-screen sticky top-0 bg-[#0f172a] text-white hidden md:flex flex-col justify-between shrink-0 shadow-[3px_0_12px_rgba(0,0,0,0.08)] z-[100]">
             <div>
-                <h1>Verifikasi Judul</h1>
-                <p>Periksa pengajuan judul mahasiswa dan berikan keputusan sesuai hasil verifikasi.</p>
-            </div>
-        </div>
-
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-label">Total Pengajuan</div>
-                <div class="summary-number">{{ $pengajuans->count() }}</div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-label">Menunggu Validasi</div>
-                <div class="summary-number">{{ $pengajuans->where('status', 'Menunggu Validasi')->count() }}</div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-label">Disetujui (ACC)</div>
-                <div class="summary-number">{{ $pengajuans->whereIn('status', ['Disetujui', 'ACC'])->count() }}</div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-label">Perlu Revisi</div>
-                <div class="summary-number">{{ $pengajuans->where('status', 'Revisi')->count() }}</div>
-            </div>
-        </div>
-
-        <div class="filter-bar">
-            <div>
-                <h2>Daftar Pengajuan Mahasiswa</h2>
-                <p>Pilih Periksa untuk memproses pengajuan atau Lihat untuk melihat detailnya.</p>
-            </div>
-
-            <div>
-                <input type="text" id="searchStudent" class="search-input" placeholder="Cari nama, NIM, atau judul...">
-            </div>
-        </div>
-
-        <div class="table-card">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No.</th>
-                            <th>Mahasiswa</th>
-                            <th>Judul Proposal</th>
-                            <th>Topik</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentRows">
-                        @forelse($pengajuans as $index => $item)
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>
-                                    <div class="student-name">{{ $item->nama }}</div>
-                                    <div class="student-nim">{{ $item->nim }}</div>
-                                </td>
-                                <td>{{ $item->judul }}</td>
-                                <td>{{ $item->topik ?? '-' }}</td>
-                                <td>
-                                    @php
-                                        $statusLower = strtolower($item->status ?? '');
-                                        $badgeClass = 'status-waiting';
-                                        if (str_contains($statusLower, 'setuju') || str_contains($statusLower, 'acc')) {
-                                            $badgeClass = 'status-approved';
-                                        } elseif (str_contains($statusLower, 'revisi')) {
-                                            $badgeClass = 'status-revision';
-                                        } elseif (str_contains($statusLower, 'tolak')) {
-                                            $badgeClass = 'status-rejected';
-                                        }
-                                    @endphp
-                                    <span class="status-badge {{ $badgeClass }}">
-                                        {{ $item->status }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <button type="button"
-                                        class="btn {{ str_contains($statusLower, 'menunggu') ? 'btn-blue' : 'btn-gray' }} btn-periksa"
-                                        data-id="{{ $item->id }}" data-nama="{{ $item->nama }}"
-                                        data-nim="{{ $item->nim }}" data-topik="{{ $item->topik }}"
-                                        data-judul="{{ $item->judul }}" data-deskripsi="{{ $item->deskripsi }}"
-                                        data-status="{{ $item->status }}" data-catatan="{{ $item->catatan }}">
-                                        {{ str_contains($statusLower, 'menunggu') ? 'Periksa' : 'Lihat' }}
-                                    </button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="empty-row">Belum ada pengajuan judul dari mahasiswa.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="activity-card">
-            <h2>Aktivitas Verifikasi Terbaru</h2>
-            <div id="activityList">
-                <div class="activity-item">Belum ada aktivitas verifikasi.</div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Modal Detail dan Keputusan -->
-    <div class="modal-overlay" id="studentModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <div>
-                    <h2 id="modalTitle">Detail Pengajuan</h2>
-                    <p>Periksa informasi mahasiswa sebelum memberikan keputusan.</p>
+                <!-- LOGO SIPETA -->
+                <div class="min-h-[100px] px-[22px] py-[18px] flex items-center gap-[10px] border-b border-white/[0.08]">
+                    <svg class="w-[36px] h-[36px] shrink-0 text-white" fill="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                        <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                    </svg>
+                    <div class="flex flex-col">
+                        <h1 class="m-0 text-[20px] leading-[1.2] font-extrabold tracking-[0.3px] text-white">SIPETA</h1>
+                        <p class="mt-[3px] mb-0 text-[11px] font-medium text-[#cbd5e1] whitespace-nowrap">Tugas Akhir
+                            Politala</p>
+                    </div>
                 </div>
 
-                <button type="button" class="modal-close" id="closeModal" aria-label="Tutup">
+                <!-- MENU SIDEBAR -->
+                <nav class="px-[11px] py-[14px]">
+                    <!-- DASHBOARD -->
+                    <a href="{{ route('dosen.dashboard') }}"
+                        class="flex items-center gap-[11px] px-[15px] py-[11px] mb-[5px] rounded-[12px] text-[#cbd5e1] text-[13px] font-bold hover:bg-[#334155]/70 hover:text-white transition-all duration-200">
+                        <svg class="w-[19px] h-[19px] min-w-[19px]" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 10.5L12 3L21 10.5" />
+                            <path d="M5 9.5V21H19V9.5" />
+                            <path d="M9 21V14H15V21" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <!-- VERIFIKASI JUDUL (ACTIVE) -->
+                    <a href="{{ route('dosen.validasi') }}"
+                        class="flex items-center gap-[11px] px-[15px] py-[11px] mb-[5px] rounded-[12px] bg-[#2864e8] text-white text-[13px] font-bold shadow-[0_4px_10px_rgba(37,99,235,0.15)] transition-all duration-200">
+                        <svg class="w-[19px] h-[19px] min-w-[19px]" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6A2 2 0 004 4V20A2 2 0 006 22H18A2 2 0 0020 20V8Z" />
+                            <path d="M14 2V8H20" />
+                            <path d="M8 13H16" />
+                            <path d="M8 17H16" />
+                        </svg>
+                        <span>Verifikasi Judul</span>
+                    </a>
+
+                    <!-- DATA ARSIP -->
+                    <a href="{{ route('dosen.arsip') }}"
+                        class="flex items-center gap-[11px] px-[15px] py-[11px] mb-[5px] rounded-[12px] text-[#cbd5e1] text-[13px] font-bold hover:bg-[#334155]/70 hover:text-white transition-all duration-200">
+                        <svg class="w-[19px] h-[19px] min-w-[19px]" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4H20V8H4Z" />
+                            <path d="M5 8V20H19V8" />
+                            <path d="M9 12H15" />
+                        </svg>
+                        <span>Data Arsip</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- FOOTER SIDEBAR -->
+            <div class="px-[10px] py-[14px] border-t border-white/[0.08] text-center">
+                <p class="m-0 text-[10px] font-semibold text-[#94a3b8] tracking-[0.3px]">
+                    Dosen Pembimbing POV &copy; 2026
+                </p>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+            <header
+                class="h-[70px] min-h-[70px] bg-white border-b border-[#e2e8f0] flex items-center justify-between px-[30px] sticky top-0 z-50 gap-[15px]">
+                <h1 class="text-[15px] font-semibold text-[#334155]">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                <div class="flex items-center gap-[12px]">
+                    <span
+                        class="text-[12px] font-semibold text-[#475569] bg-[#f1f5f9] px-[13px] py-[9px] rounded-[8px] border border-[#e2e8f0]">
+                        Dosen Pembimbing
+                    </span>
+                    <div
+                        class="w-[40px] h-[40px] rounded-full bg-[#2864e8] text-white flex items-center justify-center font-extrabold text-[13px]">
+                        DP
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 min-w-0 p-[28px] max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- Banner Header -->
+                <div
+                    class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold mb-1">Verifikasi Pengajuan Judul Bimbingan</h3>
+                        <p class="text-slate-300 text-xs">Klik tombol <strong class="text-white">Periksa &amp;
+                                Kunci</strong> untuk mengunci
+                            sementara pengajuan mahasiswa agar tidak diubah selama proses peninjauan</p>
+                    </div>
+                    <span
+                        class="px-3 py-1 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold border border-slate-700 self-start sm:self-auto shrink-0">
+                        Modul Validasi Dospem
+                    </span>
+                </div>
+
+                @if (session('success'))
+                    <div
+                        class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs font-semibold">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3.5 px-5">Mahasiswa</th>
+                                    <th class="py-3.5 px-5">Topik &amp; Judul Pengajuan</th>
+                                    <th class="py-3.5 px-5">Status</th>
+                                    <th class="py-3.5 px-5 text-center">Aksi Validasi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs">
+                                @forelse ($proposals as $item)
+                                    @php
+                                        $st = strtolower($item->status ?? '');
+                                        $isLockedChecking = str_contains($st, 'sedang diperiksa');
+                                        $isNewWaiting = in_array($st, ['menunggu dospem', 'menunggu verifikasi']);
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-4 px-5 align-top">
+                                            <div class="font-bold text-slate-900">{{ $item->user_nama ?? '-' }}</div>
+                                            <div class="text-[11px] text-slate-400 font-mono mt-0.5">
+                                                {{ $item->user_nim ?? '-' }}</div>
+                                        </td>
+
+                                        <td class="py-4 px-5 align-top max-w-xl space-y-1.5">
+                                            <span
+                                                class="inline-block px-2.5 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-md">
+                                                {{ ($item->kode_topik ? $item->kode_topik . ' - ' : '') . ($item->nama_topik ?? 'Topik') }}
+                                            </span>
+                                            <div class="font-bold text-slate-800 leading-snug">
+                                                {{ $item->judul_ta }}
+                                            </div>
+                                            @if (!empty($item->deskripsi_judul))
+                                                <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                                                    {{ $item->deskripsi_judul }}
+                                                </p>
+                                            @endif
+                                            @if (!empty($item->catatan))
+                                                <p
+                                                    class="text-[11px] text-slate-600 italic bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                                                    Catatan: "{{ $item->catatan }}"
+                                                </p>
+                                            @endif
+                                        </td>
+
+                                        <td class="py-4 px-5 align-top whitespace-nowrap">
+                                            @if (str_contains($st, 'disetujui') || str_contains($st, 'acc'))
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    {{ $item->status }}
+                                                </span>
+                                            @elseif ($isLockedChecking)
+                                                <span
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                    🔒 {{ $item->status }}
+                                                </span>
+                                            @elseif (str_contains($st, 'revisi'))
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    {{ $item->status }}
+                                                </span>
+                                            @elseif (str_contains($st, 'tolak'))
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                                    {{ $item->status }}
+                                                </span>
+                                            @else
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                                    {{ $item->status }}
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td class="py-4 px-5 align-top text-center whitespace-nowrap">
+                                            @if ($isNewWaiting)
+                                                <!-- Tahap 1: Tombol Periksa untuk Mengunci Sementara -->
+                                                <form action="{{ route('dosen.validasi.periksa', $item->id) }}"
+                                                    method="POST" class="inline">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-xs transition cursor-pointer">
+                                                        Periksa &amp; Kunci
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <!-- Tahap 2: Sudah Dikunci / Pernah Diperiksa -> Buka Panel Detail Keputusan -->
+                                                <button type="button"
+                                                    onclick='openPanelPeriksa(@json($item))'
+                                                    class="px-4 py-2 {{ $isLockedChecking ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }} font-bold rounded-xl text-xs transition cursor-pointer">
+                                                    {{ $isLockedChecking ? 'Lanjut Periksa' : 'Detail / Ubah Keputusan' }}
+                                                </button>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="py-12 text-center text-slate-400">
+                                            Belum ada pengajuan judul dari mahasiswa bimbingan (pastikan mahasiswa sudah
+                                            di-ploting di Gugus TA).
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL PANEL PEMERIKSAAN LENGKAP & KEPUTUSAN DOSPEM -->
+    <div id="modalPanelPeriksa" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
+        <div onclick="closePanelPeriksa()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden">
+
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+                <div class="space-y-1">
+                    <span
+                        class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300 bg-slate-800/90 border border-slate-700 px-2.5 py-0.5 rounded-md">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        Pengajuan Dikunci Sementara
+                    </span>
+                    <h3 class="text-base font-bold tracking-tight" id="panelNamaMhs">Nama Mahasiswa</h3>
+                </div>
+                <button type="button" onclick="closePanelPeriksa()"
+                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition cursor-pointer">
                     &times;
                 </button>
             </div>
 
-            <div class="detail-grid">
-                <div class="detail-item">
-                    <div class="detail-label">Nama Mahasiswa</div>
-                    <div class="detail-value" id="detailNama">-</div>
+            <!-- Body Modal -->
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs">
+                <!-- Box Info Judul -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <span id="panelTopik"
+                        class="inline-block px-2.5 py-1 text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 rounded-lg"></span>
+                    <h4 id="panelJudulTa" class="text-sm font-bold text-slate-900 leading-relaxed"></h4>
+                    <p id="panelKasus" class="text-[11px] text-slate-500 font-medium"></p>
+                    <div id="panelTags" class="flex flex-wrap gap-1.5 pt-1"></div>
                 </div>
 
-                <div class="detail-item">
-                    <div class="detail-label">NIM</div>
-                    <div class="detail-value" id="detailNim">-</div>
+                <!-- Deskripsi -->
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Deskripsi &amp; Latar Belakang
+                    </span>
+                    <div id="panelDeskripsi"
+                        class="p-4 bg-white rounded-xl border border-slate-200 text-slate-700 leading-relaxed">
+                    </div>
                 </div>
 
-                <div class="detail-item">
-                    <div class="detail-label">Topik</div>
-                    <div class="detail-value" id="detailTopik">-</div>
-                </div>
+                <!-- Form Keputusan -->
+                <form id="formKeputusanPanel" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-slate-800 mb-1.5">
+                            Catatan Evaluasi / Arahan Revisi
+                            <span class="text-slate-400 font-normal">(Wajib diisi jika Revisi atau Tolak)</span>
+                        </label>
+                        <textarea name="catatan" id="panelCatatan" rows="3"
+                            placeholder="Tuliskan catatan pengoreksian atau arahan perbaikan untuk mahasiswa..."
+                            class="w-full px-3.5 py-2.5 text-xs bg-slate-50/60 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition"></textarea>
+                    </div>
 
-                <div class="detail-item">
-                    <div class="detail-label">Status Saat Ini</div>
-                    <div class="detail-value" id="detailStatus">-</div>
-                </div>
+                    <!-- Footer Aksi (Hierarki warna bersih: 1 Primary solid, 2 Secondary subtle) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                        <button type="submit" name="status" value="Ditolak"
+                            class="px-4 py-2.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold rounded-xl transition cursor-pointer">
+                            Tolak Judul
+                        </button>
 
-                <div class="detail-item full">
-                    <div class="detail-label">Judul Proposal</div>
-                    <div class="detail-value" id="detailJudul">-</div>
-                </div>
-
-                <div class="detail-item full">
-                    <div class="detail-label">Deskripsi</div>
-                    <div class="detail-value" id="detailDeskripsi">-</div>
-                </div>
-
-                <div class="detail-item full">
-                    <div class="detail-label">Catatan Sebelumnya</div>
-                    <div class="detail-value" id="detailCatatan">Belum ada catatan.</div>
-                </div>
-            </div>
-
-            <div class="form-group" id="noteGroup">
-                <label for="decisionNote">Catatan Dosen</label>
-                <textarea id="decisionNote" class="form-control" placeholder="Masukkan catatan atau alasan keputusan..."></textarea>
-            </div>
-
-            <div class="modal-message" id="modalMessage"></div>
-
-            <div class="modal-actions" id="decisionActions">
-                <button type="button" class="btn btn-gray" id="cancelModal">Batal</button>
-                <button type="button" class="btn btn-tolak" data-decision="tolak">Tolak</button>
-                <button type="button" class="btn btn-revisi" data-decision="revisi">Revisi</button>
-                <button type="button" class="btn btn-acc" data-decision="acc">ACC</button>
-            </div>
-
-            <div class="modal-actions" id="viewActions" style="display:none;">
-                <button type="button" class="btn btn-gray" id="closeView">Tutup</button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="submit" name="status" value="Revisi"
+                                class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold rounded-xl transition cursor-pointer">
+                                Kembalikan untuk Revisi
+                            </button>
+                            <button type="submit" name="status" value="Disetujui (ACC)"
+                                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                                ACC &amp; Teruskan ke Gugus TA
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const modal = document.getElementById('studentModal');
-            const closeModalBtn = document.getElementById('closeModal');
-            const cancelModalBtn = document.getElementById('cancelModal');
-            const closeViewBtn = document.getElementById('closeView');
+        const proposalsData = @json($proposals);
+        const autoOpenId = @json(request('review_id'));
 
-            // Event listener klik tombol Periksa / Lihat
-            document.querySelectorAll('.btn-periksa').forEach(button => {
-                button.addEventListener('click', function() {
-                    const data = this.dataset;
+        function openPanelPeriksa(item) {
+            document.getElementById('formKeputusanPanel').action = '/dosen/validasi/' + item.id + '/keputusan';
+            document.getElementById('panelNamaMhs').textContent = `${item.user_nama} (${item.user_nim})`;
+            document.getElementById('panelTopik').textContent =
+                `${item.kode_topik ? item.kode_topik + ' - ' : ''}${item.nama_topik || ''}`;
+            document.getElementById('panelJudulTa').textContent = item.judul_ta || '-';
+            document.getElementById('panelKasus').textContent = item.jenis_kasus ?
+                `Studi Kasus / Mitra: ${item.jenis_kasus}` : '';
+            document.getElementById('panelDeskripsi').textContent = item.deskripsi_judul || '-';
+            document.getElementById('panelCatatan').value = item.catatan || '';
 
-                    document.getElementById('detailNama').textContent = data.nama || '-';
-                    document.getElementById('detailNim').textContent = data.nim || '-';
-                    document.getElementById('detailTopik').textContent = data.topik || '-';
-                    document.getElementById('detailJudul').textContent = data.judul || '-';
-                    document.getElementById('detailDeskripsi').textContent = data.deskripsi ||
-                        'Tidak ada deskripsi.';
-                    document.getElementById('detailCatatan').textContent = data.catatan ||
-                        'Belum ada catatan.';
-                    document.getElementById('detailStatus').textContent = data.status || '-';
-
-                    // Tampilkan modal
-                    modal.classList.add('show');
+            const tagsEl = document.getElementById('panelTags');
+            tagsEl.innerHTML = '';
+            if (item.integrasi_sistem) {
+                item.integrasi_sistem.split(',').map(t => t.trim()).filter(Boolean).forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className =
+                        'px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-200/70 text-slate-700';
+                    span.textContent = tag;
+                    tagsEl.appendChild(span);
                 });
-            });
+            }
 
-            // Fungsi tutup modal
-            const hideModal = () => modal.classList.remove('show');
-            if (closeModalBtn) closeModalBtn.addEventListener('click', hideModal);
-            if (cancelModalBtn) cancelModalBtn.addEventListener('click', hideModal);
-            if (closeViewBtn) closeViewBtn.addEventListener('click', hideModal);
-        });
+            const modal = document.getElementById('modalPanelPeriksa');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePanelPeriksa() {
+            const modal = document.getElementById('modalPanelPeriksa');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Otomatis buka modal pemeriksaan setelah dosen klik tombol "Periksa & Kunci"
+        if (autoOpenId) {
+            const target = proposalsData.find(p => String(p.id) === String(autoOpenId));
+            if (target) {
+                openPanelPeriksa(target);
+            }
+        }
     </script>
-@endsection
+</body>
+
+</html>

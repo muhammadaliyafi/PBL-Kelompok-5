@@ -3,367 +3,243 @@
 @section('title', 'Data Arsip Judul TA')
 
 @section('content')
-    <div class="arsip-page">
+    @php
+        $arsipJson = $arsip
+            ->map(function ($item) {
+                return [
+                    'nama' => $item->nama ?? '-',
+                    'nim' => $item->nim ?? '-',
+                    'judul' => $item->judul_proposal ?? ($item->judul ?? '-'),
+                    'topik' => $item->topik ?? '-',
+                    'tahun' => (string) ($item->tahun ?? '-'),
+                ];
+            })
+            ->values();
 
-        {{-- HEADER DATA ARSIP --}}
-        <div class="arsip-heading">
-            <div class="heading-text">
-                <h1>Data Arsip Judul TA</h1>
-                <p>Bank pencarian referensi judul dan topik proposal Tugas Akhir yang telah terarsip.</p>
+        $listTopik = $arsip->pluck('topik')->filter()->unique()->values();
+        $listTahun = $arsip->pluck('tahun')->filter()->unique()->sortDesc()->values();
+    @endphp
+
+    <div class="arsip-wrapper">
+        <!-- Banner Header -->
+        <div class="arsip-banner">
+            <div>
+                <h3>Data Arsip Judul TA</h3>
+                <p>Bank pencarian referensi judul dan topik proposal Tugas Akhir yang telah terarsip</p>
             </div>
-
-            <span class="total-badge">
-                {{ $arsip->count() }} judul ditampilkan
+            <span class="arsip-badge-total">
+                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                    </path>
+                </svg>
+                Total Arsip: {{ $arsip->count() }} Judul
             </span>
         </div>
 
-        {{-- KARTU UTAMA --}}
-        <div class="arsip-card">
-
-            {{-- PENCARIAN DAN FILTER TAHUN --}}
-            <form action="{{ url()->current() }}" method="GET" class="arsip-search-form">
-
-                <div class="search-group">
-                    <label for="search">Search Bar</label>
-                    <div class="search-box">
-                        <span class="search-icon">&#8981;</span>
-                        <input type="text" id="search" name="search" value="{{ request('search') }}"
-                            placeholder="Cari judul, nama, atau topik...">
+        <!-- Filter & Search Bar -->
+        <div class="arsip-filter-card">
+            <div class="arsip-filter-grid">
+                <!-- Input Text Search -->
+                <div class="arsip-search-wrap">
+                    <div class="arsip-search-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
                     </div>
+                    <input type="text" id="filterSearch" value="{{ request('search') }}"
+                        placeholder="Cari kata kunci judul, nama, atau NIM..." class="arsip-input">
                 </div>
 
-                <div class="year-group">
-                    <label for="tahun">Year</label>
-                    <select name="tahun" id="tahun" onchange="this.form.submit()">
-                        <option value="" {{ !request('tahun') ? 'selected' : '' }}>
-                            Semua Tahun
-                        </option>
-                        @for ($tahun = 2021; $tahun <= 2030; $tahun++)
-                            <option value="{{ $tahun }}"
-                                {{ (string) request('tahun') === (string) $tahun ? 'selected' : '' }}>
-                                {{ $tahun }}
+                <!-- Filter Topik -->
+                <div>
+                    <select id="filterTopik" class="arsip-select">
+                        <option value="">-- Semua Topik --</option>
+                        @foreach ($listTopik as $t)
+                            <option value="{{ $t }}" {{ request('topik') == $t ? 'selected' : '' }}>
+                                {{ $t }}
                             </option>
-                        @endfor
+                        @endforeach
                     </select>
                 </div>
 
-                {{-- TOMBOL PENCARIAN DAN RESET --}}
-                <div class="search-actions">
-                    <button type="submit" class="btn-search">
-                        Cari
-                    </button>
-
-                    @if (request()->filled('search') || request()->filled('tahun'))
-                        <a href="{{ url()->current() }}" class="btn-reset">
-                            Reset
-                        </a>
-                    @endif
-                </div>
-
-            </form>
-
-            {{-- INFORMASI TABEL --}}
-            <div class="table-heading">
+                <!-- Filter Tahun -->
                 <div>
-                    <h2>Daftar Arsip Judul TA</h2>
-                    <p>Referensi judul dan topik proposal Tugas Akhir mahasiswa.</p>
+                    <select id="filterTahun" class="arsip-select">
+                        <option value="">-- Semua Tahun --</option>
+                        @foreach ($listTahun as $th)
+                            <option value="{{ $th }}"
+                                {{ (string) request('tahun') === (string) $th ? 'selected' : '' }}>
+                                {{ $th }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
-
-                <span class="data-count">
-                    {{ $arsip->count() }} data ditemukan
-                </span>
             </div>
+        </div>
 
-            {{-- TABEL READ-ONLY --}}
-            <div class="table-wrapper">
+        <!-- Tabel Data Arsip -->
+        <div class="arsip-table-card">
+            <div class="arsip-table-scroll">
                 <table class="arsip-table">
                     <thead>
                         <tr>
-                            <th>NO</th>
-                            <th>TAHUN</th>
+                            <th>No</th>
+                            <th>Mahasiswa</th>
                             <th>NIM</th>
-                            <th>NAMA MAHASISWA</th>
-                            <th>JUDUL PROPOSAL</th>
-                            <th>TOPIK</th>
+                            <th>Judul Proposal</th>
+                            <th>Topik</th>
+                            <th style="text-align: center;">Tahun</th>
                         </tr>
                     </thead>
-
-                    <tbody>
-                        @forelse ($arsip as $item)
-                            <tr>
-                                <td class="number-cell">
-                                    {{ $loop->iteration }}
-                                </td>
-
-                                <td>
-                                    <span class="year-badge">
-                                        {{ $item->tahun }}
-                                    </span>
-                                </td>
-
-                                <td class="nim-cell">
-                                    {{ $item->nim }}
-                                </td>
-
-                                <td class="name-cell">
-                                    {{ $item->nama }}
-                                </td>
-
-                                <td class="title-cell">
-                                    {{ $item->judul_proposal ?? ($item->judul ?? '-') }}
-                                </td>
-
-                                <td>
-                                    <span class="topic-badge">
-                                        {{ $item->topik }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="empty-data">
-                                    <div class="empty-icon">&#9776;</div>
-                                    <strong>Belum ada data arsip judul yang tersimpan.</strong>
-                                    <p>Data arsip akan muncul di sini setelah tersedia di sistem.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
+                    <tbody id="arsipTableBody"></tbody>
                 </table>
             </div>
 
-            {{-- FOOTER --}}
-            <div class="table-footer">
-                <span>
-                    Menampilkan {{ $arsip->count() }} Data Arsip Judul
-                </span>
-
-                <a href="{{ url('/gugus-ta/arsip-judul') }}" class="manager-link">
-                    Akses Pengelola (Gugus TA)
-                </a>
+            <!-- Pagination Kotak Hitam (Persis Mahasiswa) -->
+            <div id="arsipPaginationBar" class="arsip-pagination-bar" style="display: none;">
+                <p id="arsipPaginationInfo" class="arsip-pagination-info"></p>
+                <div id="arsipPaginationButtons" class="arsip-dark-buttons"></div>
             </div>
-
         </div>
-
     </div>
 
     <style>
-        .arsip-page,
-        .arsip-page * {
+        .arsip-wrapper,
+        .arsip-wrapper * {
             box-sizing: border-box;
-            font-family: Arial, Helvetica, sans-serif !important;
         }
 
-        .arsip-page {
-            width: 100%;
-            color: #17243d;
-        }
-
-        .arsip-heading {
+        .arsip-wrapper {
+            max-width: 1152px;
+            margin: 0 auto;
             display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Banner Header */
+        .arsip-banner {
+            background: #0F172A;
+            border-radius: 16px;
+            padding: 24px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            padding: 28px 27px;
-            margin-bottom: 26px;
-            background: #fff;
-            border: 1px solid #e5ebf4;
-            border-radius: 19px;
-            box-shadow: 0 2px 5px rgba(25, 55, 100, .025);
+            gap: 12px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
         }
 
-        .heading-text {
-            min-width: 0;
-        }
-
-        .arsip-heading h1 {
-            margin: 0 0 7px;
-            color: #111f38;
-            font-size: 26px;
-            line-height: 1.4;
+        .arsip-banner h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
             font-weight: 700;
-            letter-spacing: -.4px;
+            color: #ffffff;
         }
 
-        .arsip-heading p {
+        .arsip-banner p {
             margin: 0;
-            color: #7184a1;
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .total-badge {
-            flex-shrink: 0;
-            padding: 9px 14px;
-            border: 1px solid #e0e8f3;
-            border-radius: 24px;
-            background: #f2f6fb;
-            color: #344d6e;
             font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
+            color: #cbd5e1;
         }
 
-        .arsip-card {
-            width: 100%;
-            margin-bottom: 24px;
-            overflow: hidden;
-            border: 1px solid #e3eaf4;
-            border-radius: 20px;
-            background: #fff;
-            box-shadow: 0 2px 5px rgba(25, 55, 100, .03);
-        }
-
-        .arsip-search-form {
-            display: grid;
-            grid-template-columns: minmax(200px, 2fr) minmax(160px, 1fr);
-            align-items: end;
-            gap: 18px;
-            padding: 27px 26px;
-            background: #fff;
-        }
-
-        .search-group label,
-        .year-group label {
-            display: block;
-            margin-bottom: 9px;
-            color: #344d6e;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .search-box {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            height: 43px;
-            padding: 0 13px;
-            border: 1px solid #dce5f1;
-            border-radius: 13px;
-            background: #fff;
-            transition: border-color .2s, box-shadow .2s;
-        }
-
-        .search-box:focus-within {
-            border-color: #2864ed;
-            box-shadow: 0 0 0 3px rgba(40, 100, 237, .08);
-        }
-
-        .search-icon {
-            flex-shrink: 0;
-            color: #8ba0bd;
-            font-size: 24px;
-            line-height: 1;
-        }
-
-        .search-box input {
-            width: 100%;
-            min-width: 0;
-            height: 100%;
-            padding: 0;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: #263b59;
-            font-size: 13px;
-        }
-
-        .search-box input::placeholder {
-            color: #94a5bd;
-        }
-
-        .year-group select {
-            width: 100%;
-            height: 43px;
-            padding: 0 13px;
-            border: 1px solid #dce5f1;
-            border-radius: 13px;
-            outline: none;
-            background: #fff;
-            color: #344d6e;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .year-group select:focus {
-            border-color: #2864ed;
-        }
-
-        .search-actions {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-search,
-        .btn-reset {
+        .arsip-badge-total {
             display: inline-flex;
-            justify-content: center;
             align-items: center;
-            min-height: 39px;
-            padding: 10px 19px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            font-size: 13px;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border-radius: 12px;
+            font-size: 12px;
             font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background .2s;
-        }
-
-        .btn-search {
-            background: #2864ed;
-            color: #fff;
-        }
-
-        .btn-search:hover {
-            background: #194fca;
-        }
-
-        .btn-reset {
-            border-color: #e0e8f2;
-            background: #fff;
-            color: #405675;
-        }
-
-        .btn-reset:hover {
-            background: #f3f7fc;
-        }
-
-        .table-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding: 0 26px 20px;
-        }
-
-        .table-heading h2 {
-            margin: 0 0 6px;
-            color: #172c4b;
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .table-heading p {
-            margin: 0;
-            color: #8797ae;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
-        .data-count {
-            color: #7184a1;
-            font-size: 12px;
+            border: 1px solid #334155;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .table-wrapper {
+        .arsip-badge-total svg {
+            color: #60a5fa;
+        }
+
+        /* Filter & Search Bar */
+        .arsip-filter-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .arsip-filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .arsip-search-wrap {
+            position: relative;
+        }
+
+        .arsip-search-icon {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 14px;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            color: #94a3b8;
+        }
+
+        .arsip-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 16px 0 40px;
+            font-size: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .arsip-input:focus,
+        .arsip-select:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .arsip-select {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            font-size: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Tabel */
+        .arsip-table-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+
+        .arsip-table-scroll {
             width: 100%;
             overflow-x: auto;
-            border-top: 1px solid #edf1f7;
         }
 
         .arsip-table {
@@ -372,123 +248,329 @@
             text-align: left;
         }
 
-        .arsip-table thead {
-            background: #f5f8fc;
+        .arsip-table thead tr {
+            background: rgba(248, 250, 252, 0.8);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
         }
 
         .arsip-table th {
-            padding: 18px 20px;
-            border-bottom: 1px solid #e5ebf4;
-            color: #8192ad;
-            font-size: 12px;
+            padding: 14px 20px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: .2px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
             white-space: nowrap;
         }
 
         .arsip-table td {
-            padding: 18px 20px;
-            border-bottom: 1px solid #edf1f7;
-            color: #40516b;
-            font-size: 13px;
-            line-height: 1.7;
+            padding: 16px 20px;
+            font-size: 12px;
+            border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
         }
 
         .arsip-table tbody tr:hover {
-            background: #f9fbff;
+            background: rgba(248, 250, 252, 0.6);
         }
 
         .arsip-table tbody tr:last-child td {
             border-bottom: none;
         }
 
-        .number-cell {
-            width: 60px;
-            color: #94a3b8 !important;
-            font-weight: 600;
+        .td-no {
+            color: #94a3b8;
+            font-weight: 500;
         }
 
-        .nim-cell {
+        .td-nama {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .badge-nim {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
             white-space: nowrap;
         }
 
-        .name-cell {
-            min-width: 160px;
-            color: #263b59 !important;
-            font-weight: 600;
+        .td-judul {
+            max-width: 448px;
+            color: #1e293b;
+            font-weight: 500;
+            line-height: 1.625;
         }
 
-        .title-cell {
-            min-width: 240px;
-            max-width: 420px;
-        }
-
-        .year-badge {
-            color: #40516b;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .topic-badge {
-            display: inline-block;
-            max-width: 180px;
-            padding: 5px 10px;
+        .badge-topik {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
             border-radius: 8px;
-            background: #edf4ff;
-            color: #2864ed;
             font-size: 11px;
             font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .empty-data {
-            height: 150px;
-            padding: 25px !important;
-            text-align: center;
-            color: #8497b3 !important;
-        }
-
-        .empty-icon {
-            margin-bottom: 10px;
-            color: #9aacc5;
-            font-size: 28px;
-        }
-
-        .empty-data strong {
-            display: block;
-            color: #7184a1;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .empty-data p {
-            margin: 6px 0 0;
-            font-size: 12px;
-        }
-
-        .table-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding: 18px 26px;
-            border-top: 1px solid #edf1f7;
-            background: #fff;
-            color: #7184a1;
-            font-size: 12px;
-        }
-
-        .manager-link {
-            color: #2864ed;
-            font-size: 12px;
-            font-weight: 500;
-            text-decoration: none;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid rgba(191, 219, 254, 0.6);
             white-space: nowrap;
         }
 
-        .manager-link:hover {
-            text-decoration: underline;
+        .td-tahun {
+            text-align: center;
+            font-weight: 700;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        /* Pagination Kotak Hitam (Persis Mahasiswa) */
+        .arsip-pagination-bar {
+            padding: 16px 20px;
+            border-top: 1px solid #f1f5f9;
+            background: rgba(248, 250, 252, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .arsip-pagination-info {
+            margin: 0;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .arsip-pagination-info span {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .arsip-dark-buttons {
+            display: inline-flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+
+        .arsip-page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 500;
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            margin-left: -1px;
+            color: #d1d5db;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .arsip-page-btn:first-child {
+            margin-left: 0;
+        }
+
+        .arsip-page-btn:hover:not(.disabled):not(.active):not(.dots) {
+            background-color: #111827;
+            color: #ffffff;
+        }
+
+        .arsip-page-btn.active {
+            background-color: #374151;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .arsip-page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .arsip-page-btn.dots {
+            cursor: default;
+        }
+
+        @media (max-width: 768px) {
+            .arsip-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .arsip-filter-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rawData = @json($arsipJson);
+            const perPage = 10;
+            let currentPage = 1;
+
+            const searchInput = document.getElementById('filterSearch');
+            const topikSelect = document.getElementById('filterTopik');
+            const tahunSelect = document.getElementById('filterTahun');
+            const tableBody = document.getElementById('arsipTableBody');
+            const paginationBar = document.getElementById('arsipPaginationBar');
+            const paginationInfo = document.getElementById('arsipPaginationInfo');
+            const paginationButtons = document.getElementById('arsipPaginationButtons');
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text ?? '';
+                return div.innerHTML;
+            }
+
+            function getFilteredData() {
+                const keyword = (searchInput.value || '').toLowerCase().trim();
+                const topik = topikSelect.value;
+                const tahun = tahunSelect.value;
+
+                return rawData.filter(item => {
+                    const matchKeyword = !keyword ||
+                        item.judul.toLowerCase().includes(keyword) ||
+                        item.nama.toLowerCase().includes(keyword) ||
+                        item.nim.toLowerCase().includes(keyword);
+
+                    const matchTopik = !topik || item.topik === topik;
+                    const matchTahun = !tahun || item.tahun === tahun;
+
+                    return matchKeyword && matchTopik && matchTahun;
+                });
+            }
+
+            function buildPageNumbers(current, total) {
+                if (total <= 12) {
+                    return Array.from({
+                        length: total
+                    }, (_, i) => i + 1);
+                }
+
+                const pages = [];
+                if (current <= 7) {
+                    for (let i = 1; i <= 10; i++) pages.push(i);
+                    pages.push('...', total - 1, total);
+                } else if (current >= total - 6) {
+                    pages.push(1, 2, '...');
+                    for (let i = total - 9; i <= total; i++) pages.push(i);
+                } else {
+                    pages.push(1, 2, '...', current - 2, current - 1, current, current + 1, current + 2, '...',
+                        total - 1, total);
+                }
+                return pages;
+            }
+
+            function render() {
+                const filtered = getFilteredData();
+                const totalItems = filtered.length;
+                const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const startIndex = (currentPage - 1) * perPage;
+                const pageItems = filtered.slice(startIndex, startIndex + perPage);
+
+                if (pageItems.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="padding: 48px 20px; text-align: center; color: #94a3b8;">
+                                <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    style="margin: 0 auto 12px; color: #cbd5e1; display: block;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4">
+                                    </path>
+                                </svg>
+                                <p style="font-weight: 500; color: #475569; margin: 0;">Belum ada data arsip judul yang ditemukan.</p>
+                                <p style="font-size: 11px; color: #94a3b8; margin: 4px 0 0;">Coba ubah kata kunci atau pilihan filter Anda.</p>
+                            </td>
+                        </tr>
+                    `;
+                    paginationBar.style.display = 'none';
+                    return;
+                }
+
+                tableBody.innerHTML = pageItems.map((item, idx) => `
+                    <tr>
+                        <td class="td-no">${startIndex + idx + 1}</td>
+                        <td class="td-nama">${escapeHtml(item.nama)}</td>
+                        <td><span class="badge-nim">${escapeHtml(item.nim)}</span></td>
+                        <td class="td-judul">${escapeHtml(item.judul)}</td>
+                        <td><span class="badge-topik">${escapeHtml(item.topik)}</span></td>
+                        <td class="td-tahun">${escapeHtml(item.tahun)}</td>
+                    </tr>
+                `).join('');
+
+                if (totalPages > 1) {
+                    paginationBar.style.display = 'flex';
+                    const from = startIndex + 1;
+                    const to = startIndex + pageItems.length;
+                    paginationInfo.innerHTML =
+                        `Showing <span>${from}</span> to <span>${to}</span> of <span>${totalItems}</span> results`;
+
+                    let btnsHtml = `
+                        <button type="button" class="arsip-page-btn ${currentPage === 1 ? 'disabled' : ''}" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>
+                            &lsaquo;
+                        </button>
+                    `;
+
+                    buildPageNumbers(currentPage, totalPages).forEach(p => {
+                        if (p === '...') {
+                            btnsHtml += `<span class="arsip-page-btn dots">...</span>`;
+                        } else {
+                            btnsHtml += `
+                                <button type="button" class="arsip-page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">
+                                    ${p}
+                                </button>
+                            `;
+                        }
+                    });
+
+                    btnsHtml += `
+                        <button type="button" class="arsip-page-btn ${currentPage === totalPages ? 'disabled' : ''}" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>
+                            &rsaquo;
+                        </button>
+                    `;
+
+                    paginationButtons.innerHTML = btnsHtml;
+                } else {
+                    paginationBar.style.display = 'none';
+                }
+            }
+
+            paginationButtons.addEventListener('click', function(e) {
+                const btn = e.target.closest('button[data-page]');
+                if (!btn || btn.disabled) return;
+                currentPage = parseInt(btn.dataset.page, 10);
+                render();
+            });
+
+            searchInput.addEventListener('input', function() {
+                currentPage = 1;
+                render();
+            });
+
+            topikSelect.addEventListener('change', function() {
+                currentPage = 1;
+                render();
+            });
+
+            tahunSelect.addEventListener('change', function() {
+                currentPage = 1;
+                render();
+            });
+
+            render();
+        });
+    </script>
 @endsection

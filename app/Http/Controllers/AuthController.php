@@ -14,28 +14,35 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        // Validasi input email dan password (NIM)
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+        $request->validate([
+            'email'    => ['required', 'string'], // Bisa diisi Email ATAU NIP
+            'password' => ['required', 'string'],
+        ], [
+            'email.required'    => 'Email atau NIP wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
-        $remember = $request->has('remember');
+        $loginInput = trim($request->email);
+        $remember   = $request->has('remember');
 
-        if (Auth::attempt($credentials, $remember)) {
+        // Deteksi otomatis: kalau formatnya email cek kolom 'email', kalau angka cek kolom 'nip'
+        $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'nip';
+
+        if (Auth::attempt([$fieldType => $loginInput, 'password' => $request->password], $remember)) {
             $request->session()->regenerate();
+            $user = Auth::user();
 
-            // Pastikan role yang masuk adalah mahasiswa
-            if (Auth::user()->role === 'mahasiswa') {
-                return redirect()->route('mahasiswa.dashboard');
-            }
-
-            Auth::logout();
-            return back()->withErrors(['email' => 'Akses khusus untuk Mahasiswa.']);
+            // Arahkan sesuai role user di database
+            return match ($user->role) {
+                'admin', 'gugus_ta'   => redirect()->route('gugusta.dashboard'),
+                'koorprodi', 'kaprodi' => redirect()->route('koorprodi.dashboard'),
+                'dosen', 'dospem'     => redirect()->route('dosen.dashboard'),
+                default               => redirect()->route('mahasiswa.dashboard'),
+            };
         }
 
         return back()->withErrors([
-            'email' => 'Email kampus atau NIM (Password) salah.',
+            'email' => 'Email/NIP atau password yang Anda masukkan salah.',
         ])->onlyInput('email');
     }
 

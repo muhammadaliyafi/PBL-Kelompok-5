@@ -4,593 +4,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>@yield('title', 'Koorprodi - SIPETA')</title>
 
     <!-- CDN Tailwind CSS & Chart.js -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body {
-            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
-            background: #f8fafc;
-            color: #000000;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button,
-        input,
-        select,
-        textarea {
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 280px;
-            height: 100vh;
-            background: #07132f;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-        }
-
-        /* LOGO SIPETA */
-        .sidebar-brand {
-            height: 72px;
-            min-height: 72px;
-            padding: 0 25px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #050e25;
-            border-bottom: 1px solid rgba(255, 255, 255, .09);
-        }
-
-        .sidebar-brand svg {
-            width: 25px;
-            height: 25px;
-            flex-shrink: 0;
-            color: #3b82f6;
-        }
-
-        .sidebar-brand span {
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: .2px;
-        }
-
-        /* MENU SIDEBAR */
-        .menu {
-            padding: 18px 12px;
-        }
-
-        .menu a {
-            display: block;
-            padding: 13px 16px;
-            margin-bottom: 5px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            color: #e2e8f0;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background .2s, color .2s;
-        }
-
-        .menu a:hover {
-            background: #13275a;
-            color: #60a5fa;
-        }
-
-        .menu a.active {
-            background: #14275b;
-            border-color: #2452a4;
-            color: #60a5fa;
-        }
-
-        .sidebar-footer {
-            margin-top: auto;
-            padding: 17px 10px;
-            text-align: center;
-            color: #7185a9;
-            font-size: 12px;
-            border-top: 1px solid rgba(255, 255, 255, .08);
-        }
-
-        /* AREA UTAMA */
-        .main {
-            margin-left: 280px;
-            min-height: 100vh;
-            min-width: 0;
-        }
-
-        /* NAVBAR ATAS */
-        .top-navbar {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            width: 100%;
-            height: 72px;
-            padding: 0 28px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .top-navbar h1 {
-            margin: 0;
-            font-size: 16px;
-            line-height: 1.4;
-            font-weight: 600;
-            color: #475569;
-        }
-
-        .navbar-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
-            position: relative;
-        }
-
-        .profile-btn {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-
-        .profile-btn:hover {
-            background: #f1f5f9;
-        }
-
-        .role-label {
-            padding: 8px 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 7px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .profile-avatar {
-            width: 38px;
-            height: 38px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #2864e8;
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        /* DROPDOWN PROFIL */
-        .profile-dropdown {
-            position: absolute;
-            top: 100%;
-            right: 0;
-            margin-top: 8px;
-            width: 220px;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-            padding: 6px 0;
-            z-index: 200;
-        }
-
-        .profile-dropdown.hidden {
-            display: none;
-        }
-
-        .dropdown-header {
-            padding: 10px 16px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .dropdown-header .user-name {
-            font-size: 13px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-
-        .dropdown-header .user-email {
-            font-size: 11px;
-            color: #64748b;
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            padding: 10px 16px;
-            background: none;
-            border: none;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            text-align: left;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .dropdown-item:hover {
-            background: #eff6ff;
-            color: #2563eb;
-        }
-
-        .dropdown-item.danger {
-            color: #dc2626;
-        }
-
-        .dropdown-item.danger:hover {
-            background: #fef2f2;
-            color: #b91c1c;
-        }
-
-        /* MODAL GANTI ROLE */
-        .role-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(4px);
-            z-index: 999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .role-modal-overlay.hidden {
-            display: none;
-        }
-
-        .role-modal-card {
-            background: #fff;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 380px;
-            padding: 24px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            position: relative;
-        }
-
-        .role-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 18px;
-        }
-
-        .role-modal-header h3 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .close-modal-btn {
-            background: none;
-            border: none;
-            color: #94a3b8;
-            cursor: pointer;
-            font-size: 20px;
-            line-height: 1;
-        }
-
-        .close-modal-btn:hover {
-            color: #f43f5e;
-        }
-
-        .role-option-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .role-option-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.2s;
-        }
-
-        .role-option-item:hover {
-            border-color: #cbd5e1;
-            background: #f8fafc;
-        }
-
-        .role-option-item.active {
-            border: 2px solid #2563eb;
-            background: #eff6ff;
-        }
-
-        .role-option-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .role-avatar-badge {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: #f1f5f9;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .role-option-item.active .role-avatar-badge {
-            background: #2563eb;
-            color: #fff;
-        }
-
-        .role-option-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: #334155;
-        }
-
-        .role-option-item.active .role-option-title {
-            color: #1e3a8a;
-            font-weight: 700;
-        }
-
-        .role-option-desc {
-            font-size: 10px;
-            color: #94a3b8;
-        }
-
-        .role-option-item.active .role-option-desc {
-            color: #2563eb;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        /* KONTEN HALAMAN */
-        .content {
-            width: 100%;
-            padding: 28px;
-            margin: 0;
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 1100px) {
-            .sidebar {
-                width: 240px;
+        @media print {
+            .no-print {
+                display: none !important;
             }
 
-            .main {
-                margin-left: 240px;
-            }
-
-            .content {
-                padding: 22px;
-            }
-        }
-
-        @media (max-width: 700px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .sidebar-brand {
-                height: 65px;
-            }
-
-            .menu {
-                padding: 10px;
-            }
-
-            .menu a {
-                padding: 11px 13px;
-            }
-
-            .sidebar-footer {
-                padding: 12px;
-            }
-
-            .main {
-                margin-left: 0;
-                width: 100%;
-            }
-
-            .top-navbar {
-                position: relative;
-                height: auto;
-                padding: 14px 16px;
-            }
-
-            .role-label {
-                display: none;
-            }
-
-            .content {
-                padding: 16px;
+            body {
+                background: #ffffff !important;
             }
         }
     </style>
 </head>
 
-<body>
+<body class="bg-slate-50/50 text-slate-800 antialiased">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+    @php
+        $userKoor = Auth::user();
+        $namaKoorHeader = $userKoor->nama ?? ($userKoor->name ?? 'Koordinator Prodi');
+        $emailKoorHeader = $userKoor->email ?? 'koorprodi@politala.ac.id';
+        $parts = preg_split('/\s+/', trim($namaKoorHeader));
+        $inisialKoor = strtoupper(substr($parts[0] ?? 'KP', 0, 1) . substr($parts[1] ?? '', 0, 1));
+        if (strlen($inisialKoor) < 2) {
+            $inisialKoor = strtoupper(substr($namaKoorHeader, 0, 2));
+        }
+    @endphp
 
-        <div class="sidebar-brand">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                    d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14v7" />
-            </svg>
+    <div class="flex h-screen overflow-hidden">
 
-            <span>SIPETA</span>
-        </div>
+        <!-- SIDEBAR -->
+        <aside
+            class="no-print w-64 bg-[#0b132b] text-white flex flex-col justify-between p-4 border-r border-slate-800/50 shrink-0">
+            <div>
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3 px-3 py-4 mb-4 border-b border-slate-800/80">
+                    <div class="text-white">
+                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black tracking-wide text-white leading-none">SIPETA</h1>
+                        <p class="text-xs text-slate-400 mt-1 font-medium">Tugas Akhir Politala</p>
+                    </div>
+                </div>
 
-        <nav class="menu">
-            <a href="{{ route('koorprodi.dashboard') }}"
-                class="{{ request()->routeIs('koorprodi.dashboard') ? 'active' : '' }}">
-                Dashboard & Laporan
-            </a>
+                <!-- Menu Navigasi -->
+                <nav class="space-y-1.5 mt-4">
+                    <a href="{{ route('koorprodi.dashboard') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('koorprodi.dashboard') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Dashboard Eksekutif</span>
+                    </a>
 
-            <a href="{{ route('koorprodi.arsip') }}"
-                class="{{ request()->routeIs('koorprodi.arsip') ? 'active' : '' }}">
-                Arsip & Pengajuan (Read-only)
-            </a>
-        </nav>
+                    <a href="{{ route('koorprodi.rekapitulasi') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('koorprodi.rekapitulasi*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Rekapitulasi &amp; Laporan</span>
+                    </a>
 
-        <div class="sidebar-footer">
-            Koorprodi POV &copy; 2026
-        </div>
+                    <a href="{{ route('koorprodi.arsip') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('koorprodi.arsip') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        <span>Arsip Judul</span>
+                    </a>
+                </nav>
+            </div>
 
-    </aside>
+            <!-- Footer Sidebar -->
+            <div class="pt-4 border-t border-slate-800/80 text-center">
+                <p class="text-xs text-slate-400">Koorprodi POV &copy; 2026</p>
+            </div>
+        </aside>
 
-    <!-- KONTEN UTAMA -->
-    <div class="main">
+        <!-- KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <main class="flex-1 p-6 md:p-8 space-y-6 max-w-7xl w-full mx-auto">
 
-        <!-- TOP NAVBAR -->
-        <header class="top-navbar">
-            <h1>Sistem Informasi Proposal dan Tugas Akhir</h1>
-
-            <!-- User Profile & Dropdown Container -->
-            <div class="navbar-profile">
-                <button id="profileBtn" type="button" class="profile-btn">
-                    <span class="role-label">Koor Prodi (Supervisor Eksekutif)</span>
-                    <div class="profile-avatar">KP</div>
-                </button>
-
-                <!-- Dropdown Menu -->
-                <div id="profileDropdown" class="profile-dropdown hidden">
-                    <div class="dropdown-header">
-                        <p class="user-name">Koordinator Prodi</p>
-                        <p class="user-email">koorprodi@politala.ac.id</p>
+                <!-- HEADER CARD -->
+                <div
+                    class="no-print bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                        <p class="text-sm text-slate-500 mt-1">Modul Koordinator Prodi &bull; Politeknik Negeri Tanah
+                            Laut</p>
                     </div>
 
-                    <button type="button" id="btnGantiRole" class="dropdown-item">
-                        <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                        </svg>
-                        Ganti Role
-                    </button>
-
-                    <form action="/logout" method="POST" style="margin: 0;">
-                        @csrf
-                        <button type="submit" class="dropdown-item danger">
-                            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                                </path>
-                            </svg>
-                            Keluar Sistem
+                    <!-- User Profile & Dropdown Container -->
+                    <div class="relative self-start sm:self-auto">
+                        <button id="profileBtn" type="button"
+                            class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer">
+                            <span
+                                class="hidden lg:inline-block px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-600">
+                                {{ $namaKoorHeader }}
+                            </span>
+                            <div
+                                class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
+                                {{ $inisialKoor }}
+                            </div>
                         </button>
-                    </form>
-                </div>
-            </div>
-        </header>
 
-        <!-- ISI HALAMAN -->
-        <main class="content">
-            @yield('content')
-        </main>
+                        <!-- Dropdown Menu -->
+                        <div id="profileDropdown"
+                            class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                            <div class="px-4 py-2.5 border-b border-slate-100">
+                                <p class="text-xs font-bold text-slate-800 truncate">{{ $namaKoorHeader }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $emailKoorHeader }}</p>
+                            </div>
+
+                            <button type="button" id="btnGantiRole"
+                                class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                </svg>
+                                Ganti Role
+                            </button>
+
+                            <form action="/logout" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    Keluar Sistem
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ISI HALAMAN KOORPRODI -->
+                <div>
+                    @yield('content')
+                </div>
+
+            </main>
+        </div>
 
     </div>
 
     <!-- MODAL GANTI ROLE -->
-    <div id="modalRole" class="role-modal-overlay hidden">
-        <div id="modalOverlay" style="position: absolute; inset: 0;"></div>
+    <div id="modalRole"
+        class="no-print hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div id="modalOverlay" class="absolute inset-0"></div>
 
-        <div class="role-modal-card">
-            <div class="role-modal-header">
-                <h3>Pilih Hak Akses</h3>
-                <button type="button" id="closeModalRole" class="close-modal-btn">&times;</button>
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl relative z-10">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">Pilih Hak Akses</h3>
+                <button type="button" id="closeModalRole"
+                    class="text-slate-400 hover:text-rose-500 text-2xl leading-none cursor-pointer">&times;</button>
             </div>
 
-            <div class="role-option-list">
-                <!-- Admin Gugus TA -->
-                <a href="{{ url('/gugus-ta/dashboard') }}" class="role-option-item">
-                    <div class="role-option-left">
-                        <div class="role-avatar-badge">AG</div>
+            <div class="space-y-2.5">
+                <a href="{{ url('/gugus-ta/dashboard') }}"
+                    class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold">
+                            AG</div>
                         <div>
-                            <div class="role-option-title">Admin Gugus TA</div>
-                            <div class="role-option-desc">Pusat Kendali Sistem</div>
+                            <div class="text-xs font-semibold text-slate-700">Admin Gugus TA</div>
+                            <div class="text-[10px] text-slate-400">Pusat Kendali Sistem</div>
                         </div>
                     </div>
                 </a>
 
-                <!-- Dosen Pembimbing -->
-                <a href="{{ url('/dosen/dashboard') }}" class="role-option-item">
-                    <div class="role-option-left">
-                        <div class="role-avatar-badge">DP</div>
+                <a href="{{ url('/dosen/dashboard') }}"
+                    class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold">
+                            DP</div>
                         <div>
-                            <div class="role-option-title">Dosen Pembimbing</div>
-                            <div class="role-option-desc">Verifikasi & Pengajuan</div>
+                            <div class="text-xs font-semibold text-slate-700">Dosen Pembimbing</div>
+                            <div class="text-[10px] text-slate-400">Verifikasi &amp; Pengajuan</div>
                         </div>
                     </div>
                 </a>
 
-                <!-- Koordinator Prodi (Aktif) -->
-                <div class="role-option-item active">
-                    <div class="role-option-left">
-                        <div class="role-avatar-badge">KP</div>
+                <div class="flex items-center justify-between p-3 rounded-xl border-2 border-blue-600 bg-blue-50">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                            KP</div>
                         <div>
-                            <div class="role-option-title">Koordinator Prodi</div>
-                            <div class="role-option-desc">Sedang Aktif</div>
+                            <div class="text-xs font-bold text-blue-900">Koordinator Prodi</div>
+                            <div class="text-[10px] font-semibold text-blue-600 uppercase">Sedang Aktif</div>
                         </div>
                     </div>
-                    <svg style="width: 20px; height: 20px; color: #2563eb;" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- SCRIPT DROPDOWN & MODAL -->
     <script>
         const profileBtn = document.getElementById('profileBtn');
         const profileDropdown = document.getElementById('profileDropdown');

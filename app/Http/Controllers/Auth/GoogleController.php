@@ -35,25 +35,28 @@ class GoogleController extends Controller
 
             // 2. OTOMATIS PISAHKAN NIM & NAMA KHUSUS MAHASISWA
             $rawName = trim($googleUser->name);
-            $nim = '-';
+            $nim = null;
             $cleanName = $rawName;
 
             if ($isMahasiswa && preg_match('/^(\d+)\s+(.+)$/', $rawName, $matches)) {
                 $nim = $matches[1]; // Ambil angka NIM
-                $cleanName = ucwords(strtolower($matches[2])); // Format: "Laila Ramadhani"
+                $cleanName = ucwords(strtolower($matches[2])); // Format: "Muhammad Ali Yafi"
             }
 
-            // 3. PENGECEKAN USER DI DATABASE
+            // 3. PENGECEKAN USER DI DATABASE (Berdasarkan google_id, email, ATAU nim)
             $user = User::where('google_id', $googleUser->id)
                 ->orWhere('email', $email)
+                ->when($isMahasiswa && !empty($nim), function ($query) use ($nim) {
+                    return $query->orWhere('nim', $nim);
+                })
                 ->first();
 
             if ($user) {
-                // Perbarui data user jika ada perapihan Google ID / NIM
+                // Perbarui data user & sinkronkan email Google asli (jika sebelumnya memakai email dummy NIM dari Gugus TA)
                 $user->update([
                     'google_id' => $googleUser->id,
-                    'nama'      => $user->nama ?? $cleanName,
-                    'name'      => $user->name ?? $cleanName,
+                    'email'     => $email,
+                    'nama'      => $user->nama ?: $cleanName,
                     'nim'       => ($user->nim === '-' || empty($user->nim)) ? $nim : $user->nim,
                 ]);
             } else {
@@ -62,12 +65,11 @@ class GoogleController extends Controller
 
                 $user = User::create([
                     'nama'      => $cleanName,
-                    'name'      => $cleanName,
                     'email'     => $email,
                     'google_id' => $googleUser->id,
                     'role'      => $role,
                     'nim'       => $nim,
-                    'password'  => bcrypt(str()->random(16)),
+                    'password' => bcrypt($nim ?: str()->random(16)),
                 ]);
             }
 

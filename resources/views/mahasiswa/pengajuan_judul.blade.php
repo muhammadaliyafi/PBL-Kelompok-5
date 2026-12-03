@@ -3,415 +3,753 @@
 @section('title', 'Pengajuan Judul Tugas Akhir')
 
 @section('content')
-@php
-    $kodeTopik = $topikDipilih->kode_topik ?? 'A1';
-    
-    // Parse tag integrasi lama ke format array JSON untuk Alpine.js
-    $existingTags = isset($pengajuanJudul->integrasi_sistem) && !empty($pengajuanJudul->integrasi_sistem) 
-        ? array_map('trim', explode(',', $pengajuanJudul->integrasi_sistem)) 
-        : [];
-@endphp
+    @php
+        $kodeTopik = $topikDipilih->kode_topik ?? 'A1';
+        $namaTopik = $topikDipilih->nama_topik ?? 'Sistem Informasi Terintegrasi (Sensor API)';
+        $namaDospem = $ploting->nama_dospem ?? 'Belum Ditentukan';
+        $nipDospem = $ploting->nip_dospem ?? '-';
 
-<div class="space-y-6 max-w-6xl mx-auto" x-data="pengajuanJudulApp('{{ $kodeTopik }}', {{ json_encode($existingTags) }})">
+        // Tag existing saat mode edit
+        $existingTags = [];
+        if (!empty($pengajuanJudul->integrasi_sistem)) {
+            $existingTags = array_values(
+                array_filter(array_map('trim', explode(',', $pengajuanJudul->integrasi_sistem))),
+            );
+        }
 
-    <!-- Banner Info Sistem -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex items-center justify-between">
-        <div>
-            <h3 class="text-base font-bold text-slate-800">Sistem Pengajuan Tugas Akhir</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Modul Mahasiswa • Politeknik Negeri Tanah Laut</p>
+        // Database rekomendasi kebutuhan fungsional / teknologi / API sesuai topik
+        $rekomendasiByTopik = [
+            'A1' => [
+                'Laravel 13',
+                'Midtrans Payment Gateway',
+                'Duitku Payment Gateway',
+                'Fonnte WhatsApp Gateway',
+                'Telegram Bot API',
+                'RajaOngkir API',
+                'Google Maps / Geolocation API',
+                'SMTP Email Notification',
+                'RESTful API Integration',
+                'Multi-Role Authentication (3+ Role)',
+                'Export Laporan PDF & Excel',
+                'QR Code / Barcode Generator',
+            ],
+            'A2' => [
+                'ESP32 / Arduino Microcontroller',
+                'MQTT Broker Protocol',
+                'Sensor DHT22 / Suhu & Kelembaban',
+                'Sensor Ultrasonik / Jarak',
+                'Sensor pH / Turbidity Air',
+                'Relay Aktuator Otomatis',
+                'Real-time Web Dashboard',
+                'Telegram / WA Alert Notification',
+                'REST API Data Logging',
+                'Grafik Monitoring Real-time',
+            ],
+            'A3' => [
+                'Unity Engine (C#)',
+                'Godot Engine',
+                'MySQL / SQLite Player Database',
+                'Sistem Save & Load Progress',
+                'Leaderboard & Sistem Skor',
+                'Finite State Machine (AI Musuh)',
+                'Inventory & Quest System',
+                'Audio & Sound Effects (SFX)',
+                '3+ Level / Stage Bertahap',
+                'WebGL / Android Build',
+            ],
+            'A4' => [
+                'Unity 3D + Vuforia SDK',
+                'ARCore / ARKit',
+                'WebXR / Three.js',
+                'Blender 3D Custom Assets',
+                'Marker-Based Tracking',
+                'Markerless Plane Detection',
+                '3D Object Interaction & Animasi',
+                'Audio Narasi & Info Panel',
+                'Optimasi 30+ FPS Mobile/VR',
+            ],
+            'A5' => [
+                'Metode AHP (Analytical Hierarchy Process)',
+                'Metode SAW (Simple Additive Weighting)',
+                'Metode TOPSIS',
+                'Algoritma Naive Bayes',
+                'Algoritma Random Forest / Decision Tree',
+                'Algoritma K-Means Clustering',
+                'Dataset Riil 100-500+ Record',
+                'Visualisasi Grafik & Chart.js',
+                'Uji Akurasi / Confusion Matrix',
+                'Export Hasil Perankingan PDF/Excel',
+            ],
+        ];
+
+        // Database placeholder dinamis sesuai topik (A1 - A5)
+        $placeholderByTopik = [
+            'A1' => [
+                'judul' =>
+                    'Contoh: Sistem Informasi Manajemen Penyewaan Alat Outdoor Berbasis Web dengan Integrasi Payment Gateway dan Notifikasi WhatsApp...',
+                'kasus' => 'Contoh: Penyewaan, Inventaris Stok, dan Transaksi Pembayaran pada Pelaihari Outdoor',
+                'deskripsi' =>
+                    'Contoh: Jelaskan kendala pencatatan transaksi manual di mitra, kebutuhan integrasi API pihak ketiga (pembayaran/notifikasi/ongkir), serta alur solusi sistem informasi yang dibangun...',
+            ],
+            'A2' => [
+                'judul' =>
+                    'Contoh: Sistem Monitoring Kualitas Air dan Otomatisasi Pakan Kolam Ikan Berbasis Internet of Things (IoT) Menggunakan ESP32...',
+                'kasus' =>
+                    'Contoh: Pemantauan Suhu, pH Air, dan Kontrol Aktuator Otomatis pada Budidaya Ikan Air Tawar',
+                'deskripsi' =>
+                    'Contoh: Jelaskan permasalahan pemantauan kondisi fisik di lapangan secara manual, jenis sensor & aktuator mikrokontroler yang digunakan, serta mekanisme dashboard real-time...',
+            ],
+            'A3' => [
+                'judul' =>
+                    'Contoh: Rancang Bangun Game Edukasi Sejarah Budaya Kalimantan Selatan Berbasis 2D Action RPG dengan Integrasi Database Skor...',
+                'genre' => 'Contoh: 2D Action RPG / Edukasi / Puzzle Adventure',
+                'tools' => 'Contoh: Unity Engine (C#), Aseprite, SQLite / MySQL',
+                'deskripsi' =>
+                    'Contoh: Jelaskan konsep gameplay utama, mekanik AI/level bertahap, serta bagaimana penyimpanan progres pemain atau leaderboard terintegrasi ke dalam database...',
+            ],
+            'A4' => [
+                'judul' =>
+                    'Contoh: Aplikasi Pengenalan Anatomi Tubuh Manusia dan Simulasi Praktikum Laboratorium Berbasis Augmented Reality (AR)...',
+                'kasus' =>
+                    'Contoh: Visualisasi Objek 3D Interaktif dan Simulasi Alat Praktikum untuk Media Pembelajaran',
+                'deskripsi' =>
+                    'Contoh: Jelaskan keterbatasan media pembelajaran konvensional/2D di objek studi, metode tracking (Marker-Based / Markerless), serta interaksi objek 3D yang ditawarkan...',
+            ],
+            'A5' => [
+                'judul' =>
+                    'Contoh: Sistem Pendukung Keputusan Penentuan Penerima Bantuan Sosial Menggunakan Metode Hybrid AHP dan TOPSIS...',
+                'kasus' =>
+                    'Contoh: Seleksi Penerima Bantuan / Klasifikasi Data Pelanggan Berdasarkan Dataset Riil 300+ Record',
+                'deskripsi' =>
+                    'Contoh: Jelaskan permasalahan subjektivitas pengambilan keputusan atau pola data pada mitra, sumber & jumlah dataset yang diolah, serta metode SPK/Data Mining yang diterapkan...',
+            ],
+        ];
+
+        $listRekomendasi = $rekomendasiByTopik[$kodeTopik] ?? $rekomendasiByTopik['A1'];
+        $placeholderAktif = $placeholderByTopik[$kodeTopik] ?? $placeholderByTopik['A1'];
+    @endphp
+
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- Banner Header -->
+        <div
+            class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-base font-bold mb-1">Pengajuan Judul Tugas Akhir</h3>
+                <p class="text-slate-300 text-xs">Rumuskan judul penelitian, spesifikasi teknologi, dan studi kasus
+                    berdasarkan topik SPK serta Dosen Pembimbing yang telah ditetapkan</p>
+            </div>
+            <span
+                class="px-3 py-1 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold border border-slate-700 self-start sm:self-auto shrink-0">
+                Modul Pengajuan Judul
+            </span>
         </div>
-        <span class="text-[11px] font-bold px-3 py-1 bg-slate-100 text-slate-600 rounded-full border border-slate-200">
-            Tahun Akademik 2026/2027
-        </span>
-    </div>
 
-    <!-- Alert Success -->
-    @if(session('success'))
-    <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 p-4 rounded-xl text-xs font-semibold flex items-center space-x-2">
-        <svg width="20" height="20" style="width:20px; height:20px;" class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-        <span>{{ session('success') }}</span>
-    </div>
-    @endif
-
-    <!-- 1. JIKA SUDAH SUBMIT JUDUL & TIDAK DALAM MODE EDIT: KARTU RINGKASAN PENGAJUAN -->
-    @if(isset($pengajuanJudul) && $pengajuanJudul && !($isEdit ?? false))
-    <div class="space-y-5">
-        
-        <!-- Status Header Card -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs relative overflow-hidden">
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl"></div>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                <div>
-                    <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Pengajuan Judul Tugas Akhir</span>
-                    <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Kartu Ringkasan Pengajuan</h3>
-                    <p class="text-xs text-slate-400">Diajukan pada {{ \Carbon\Carbon::parse($pengajuanJudul->created_at)->translatedFormat('d F Y • H:i') }} WITA</p>
+        <!-- FLASH MESSAGES -->
+        @if (session('success'))
+            <div
+                class="flex items-center gap-3 p-4 bg-emerald-50/90 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold shadow-2xs">
+                <div class="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
                 </div>
-
-                <div class="flex items-center space-x-2 bg-amber-50 border border-amber-200/80 px-3.5 py-1.5 rounded-xl self-start md:self-auto">
-                    <span class="relative flex h-2.5 w-2.5">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-                    </span>
-                    <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">
-                        {{ $pengajuanJudul->status ?? 'Menunggu Verifikasi' }}
-                    </span>
-                </div>
+                <span>{{ session('success') }}</span>
             </div>
+        @endif
 
-            <!-- Content Grid Info -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5">
-                
-                <div class="md:col-span-2 space-y-4">
-                    <div class="bg-slate-50/80 border border-slate-200/60 rounded-xl p-4 space-y-2 relative">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Judul Ditinjau</span>
-                        <h4 class="text-sm font-bold text-slate-800 leading-relaxed">
-                            "{{ $pengajuanJudul->judul_ta }}"
-                        </h4>
-                    </div>
-
-                    <div class="space-y-2">
-                        <span class="text-[11px] font-bold text-slate-500 block">Kebutuhan Fungsional / Integrasi:</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            @if(!empty($pengajuanJudul->integrasi_sistem))
-                                @foreach(explode(',', $pengajuanJudul->integrasi_sistem) as $tag)
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-200/60 text-xs px-3 py-1 rounded-lg font-bold">
-                                        {{ trim($tag) }}
-                                    </span>
-                                @endforeach
-                            @else
-                                <span class="text-xs text-slate-400 italic">Tidak ada tag khusus</span>
-                            @endif
-                        </div>
-                    </div>
+        @if (session('error'))
+            <div
+                class="flex items-center gap-3 p-4 bg-rose-50/90 border border-rose-200 text-rose-800 rounded-2xl text-xs font-semibold shadow-2xs">
+                <div class="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                 </div>
-
-                <div class="space-y-3">
-                    <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3.5 flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                            TA
-                        </div>
-                        <div class="min-w-0">
-                            <span class="text-[10px] text-slate-400 font-semibold block">Topik Utama</span>
-                            <p class="text-xs font-extrabold text-slate-800 truncate">
-                                {{ $pengajuanJudul->nama_topik ?? 'SI Terintegrasi' }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
-                        <span class="text-[10px] text-slate-400 font-semibold block">Plotting Dosen Pembimbing:</span>
-                        <p class="text-xs font-bold text-slate-500 italic">Belum Diplot (Proses Verifikasi)</p>
-                    </div>
-                </div>
-
+                <span>{{ session('error') }}</span>
             </div>
+        @endif
 
-            <!-- Action Controls -->
-            <div class="flex justify-end items-center space-x-3 pt-6 mt-6 border-t border-slate-100">
-                <a href="{{ route('mahasiswa.pengajuan-judul', ['edit' => 1]) }}" 
-                   class="inline-flex items-center space-x-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
-                    <svg width="14" height="14" style="width:14px; height:14px;" class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                    <span>Edit Judul</span>
-                </a>
+        @if ($pengajuanJudul && !($isEdit ?? false))
+            <!-- ================================================================= -->
+            <!-- MODE RINGKASAN (SUDAH MENGAJUKAN) - MODERN LAYOUT                 -->
+            <!-- ================================================================= -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <form action="{{ route('mahasiswa.pengajuan-judul.hapus', $pengajuanJudul->id ?? 1) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus pengajuan judul ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="inline-flex items-center space-x-1.5 px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl transition border border-rose-100 cursor-pointer">
-                        <svg width="14" height="14" style="width:14px; height:14px;" class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        <span>Batalkan</span>
-                    </button>
-                </form>
-            </div>
+                <!-- KARTU UTAMA JUDUL (8 COL) -->
+                <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
 
-        </div>
-    </div>
-
-    <!-- 2. JIKA BELUM PENGAJUAN JUDUL ATAU SEDANG DALAM MODE EDIT -->
-    @elseif(isset($topikDipilih) && $topikDipilih)
-    <form action="{{ route('mahasiswa.pengajuan-judul.simpan') }}" method="POST">
-        @csrf
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h4 class="text-sm font-bold text-slate-800">
-                    {{ isset($isEdit) && $isEdit ? 'Edit Judul Tugas Akhir' : 'Input Judul Tugas Akhir' }}
-                </h4>
-                @if(isset($isEdit) && $isEdit)
-                <a href="{{ route('mahasiswa.pengajuan-judul') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
-                    &larr; Batal Edit
-                </a>
-                @endif
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                <div class="lg:col-span-2 space-y-5">
-
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">Pilih Topik Utama</label>
-                        <input type="text" 
-                               value="{{ $topikDipilih->nama_topik }}" 
-                               readonly 
-                               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-700 cursor-not-allowed focus:outline-none">
-                        
-                        <input type="hidden" name="kode_topik" value="{{ $topikDipilih->kode_topik }}">
-                        <input type="hidden" name="nama_topik" value="{{ $topikDipilih->nama_topik }}">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">Judul Tugas Akhir <span class="text-rose-500">*</span></label>
-                        <input type="text" 
-                               name="judul_ta" 
-                               required 
-                               value="{{ old('judul_ta', $pengajuanJudul->judul_ta ?? '') }}"
-                               placeholder="Contoh: Pengembangan Aplikasi Sistem Informasi..." 
-                               class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none">
-                    </div>
-
-                    @if($kodeTopik == 'A1' || str_contains(strtolower($topikDipilih->nama_topik ?? ''), 'terintegrasi'))
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">Jenis Kasus <span class="text-rose-500">*</span></label>
-                        <input type="text" 
-                               name="jenis_kasus" 
-                               value="{{ old('jenis_kasus', $pengajuanJudul->jenis_kasus ?? '') }}"
-                               placeholder="Misal: Penjualan, Inventaris, Surat Menyurat..." 
-                               class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    @endif
-
-                    @if(str_contains(strtolower($topikDipilih->nama_topik ?? ''), 'game'))
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700 block">Genre Game <span class="text-rose-500">*</span></label>
-                            <input type="text" 
-                                   name="genre_game" 
-                                   value="{{ old('genre_game', $pengajuanJudul->genre_game ?? '') }}"
-                                   placeholder="Misal: RPG, Action, Educational" 
-                                   class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700 block">Tools / Game Engine <span class="text-rose-500">*</span></label>
-                            <input type="text" 
-                                   name="tools_game" 
-                                   value="{{ old('tools_game', $pengajuanJudul->tools_game ?? '') }}"
-                                   placeholder="Misal: Unity 3D, Unreal Engine, Construct 3" 
-                                   class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        </div>
-                    </div>
-                    @endif
-
-                    <div class="space-y-1.5 relative" @click.outside="openDropdown = false">
-                        <label class="text-xs font-bold text-slate-700 block" x-text="dynamicTagLabel"></label>
-                        <input type="hidden" name="dynamic_tags" :value="tags.join(', ')">
-
-                        <div class="w-full bg-white border border-slate-300 rounded-xl p-2 min-h-[46px] flex flex-wrap items-center gap-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition">
-                            <template x-for="(tag, index) in tags" :key="index">
-                                <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs px-3 py-1 rounded-lg font-bold flex items-center space-x-1.5">
-                                    <span x-text="tag"></span>
-                                    <button type="button" @click="removeTag(index)" class="text-blue-500 hover:text-rose-600 font-bold focus:outline-none ml-1">&times;</button>
-                                </span>
-                            </template>
-
-                            <input type="text" 
-                                   x-model="searchQuery" 
-                                   @focus="openDropdown = true"
-                                   @input="openDropdown = true"
-                                   @keydown.enter.prevent="selectTopMatch()" 
-                                   :placeholder="dynamicPlaceholder" 
-                                   class="bg-transparent text-xs text-slate-800 focus:outline-none flex-1 min-w-[200px] px-2 py-1">
-                        </div>
-
-                        <div x-show="openDropdown && filteredOptions.length > 0" 
-                             x-transition
-                             class="absolute z-30 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100">
-                            <template x-for="(item, idx) in filteredOptions" :key="idx">
-                                <button type="button" 
-                                        @click="addTag(item)"
-                                        class="w-full text-left px-4 py-2.5 text-xs text-slate-700 hover:bg-blue-600 hover:text-white font-medium transition">
-                                    <span x-text="item"></span>
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700 block">Deskripsi Singkat / Rincian Kasus <span class="text-rose-500">*</span></label>
-                        <textarea name="deskripsi_judul" 
-                                  rows="4" 
-                                  required 
-                                  placeholder="Tuliskan latar belakang singkat dan rincian masalah yang ingin diselesaikan..." 
-                                  class="w-full bg-white border border-slate-300 rounded-xl p-3.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none">{{ old('deskripsi_judul', $pengajuanJudul->deskripsi_judul ?? '') }}</textarea>
-                    </div>
-
-                </div>
-
-                <div class="space-y-4">
-                    <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">i</div>
-                            <h5 class="text-xs font-bold text-slate-800">Rekomendasi SPK</h5>
-                        </div>
-
-                        <div class="bg-white p-3.5 rounded-xl border border-blue-100 flex items-center space-x-3">
-                            <svg width="20" height="20" style="width:20px; height:20px;" class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-                            <div>
-                                <span class="text-[10px] text-slate-400 font-semibold block">Topik Terpilih</span>
-                                <p class="text-xs font-extrabold text-slate-800">
-                                    {{ $topikDipilih->nama_topik }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-9 h-9 rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
-                                <svg width="20" height="20" style="width:20px; height:20px;" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                            </div>
-                            <h5 class="text-xs font-bold text-slate-800">Dosen Pembimbing</h5>
-                        </div>
-
-                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1">
-                            <span class="text-[10px] text-slate-400 font-semibold block">Plotting Dospem:</span>
-                            <p class="text-xs font-bold text-slate-400 italic">Belum Diplot (Menunggu Verifikasi Gugus TA)</p>
-                            <span class="inline-flex items-center space-x-1 text-[10px] text-amber-600 font-semibold pt-1">
-                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                <span>Proses Pengajuan</span>
+                    <!-- Top Bar Status & Tombol Aksi -->
+                    <div
+                        class="px-6 md:px-8 py-5 bg-slate-50/80 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+                        <div class="inline-flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                            <span class="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider">
+                                Dokumen Judul Terdaftar
                             </span>
                         </div>
+
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <a href="{{ route('mahasiswa.pengajuan-judul', ['edit' => 1]) }}"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-bold rounded-xl transition whitespace-nowrap shadow-2xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit / Revisi
+                            </a>
+                            <a href="{{ route('mahasiswa.status-validasi') }}"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-sm shadow-blue-600/20">
+                                <span>Status Validasi</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Isi Ringkasan -->
+                    <div class="p-6 md:p-8 space-y-6">
+                        <!-- Judul Highlight -->
+                        <div
+                            class="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200/80">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                                Judul Tugas Akhir Diajukan
+                            </span>
+                            <h2 class="text-base md:text-lg font-extrabold text-slate-900 leading-snug">
+                                "{{ $pengajuanJudul->judul_ta }}"
+                            </h2>
+                        </div>
+
+                        <!-- Grid Metadata -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div
+                                class="p-4 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-3.5 shadow-2xs">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                        Topik Terpilih
+                                    </span>
+                                    <span class="text-xs font-extrabold text-slate-800 mt-1 block leading-snug">
+                                        {{ $pengajuanJudul->nama_topik }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="p-4 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-3.5 shadow-2xs">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                        Dosen Pembimbing
+                                    </span>
+                                    <span class="text-xs font-extrabold text-slate-800 mt-1 block leading-snug">
+                                        {{ $namaDospem }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teknologi / API -->
+                        <div class="space-y-2.5">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                                Spesifikasi Fungsional / Teknologi / API
+                            </span>
+                            <div class="flex flex-wrap gap-2">
+                                @forelse ($existingTags as $tag)
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50/80 text-indigo-700 border border-indigo-200/80">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                        {{ $tag }}
+                                    </span>
+                                @empty
+                                    <span class="text-xs text-slate-400 italic">Tidak ada tag khusus yang
+                                        ditambahkan.</span>
+                                @endforelse
+                            </div>
+                        </div>
+
+                        <!-- Deskripsi -->
+                        <div class="space-y-2">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                                Deskripsi Singkat & Latar Belakang Masalah
+                            </span>
+                            <div
+                                class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/70 text-xs text-slate-700 leading-relaxed">
+                                {{ $pengajuanJudul->deskripsi_judul }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIDEBAR ALUR VALIDASI (4 COL) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Alur Persetujuan Judul</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Tahapan verifikasi sebelum masuk arsip prodi.</p>
+                        </div>
+
+                        <div
+                            class="space-y-4 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
+                            <div class="relative flex items-start gap-3.5">
+                                <div
+                                    class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 shadow-xs">
+                                    ✓
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">1. Pengajuan Judul Terkirim</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Draft judul & spesifikasi tersimpan di
+                                        sistem.</p>
+                                </div>
+                            </div>
+
+                            <div class="relative flex items-start gap-3.5">
+                                <div
+                                    class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-blue-50">
+                                    2
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">2. Validasi Dosen Pembimbing</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Pemeriksaan kelayakan studi kasus &
+                                        metode.</p>
+                                </div>
+                            </div>
+
+                            <div class="relative flex items-start gap-3.5">
+                                <div
+                                    class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 z-10">
+                                    3
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">3. Pengesahan Gugus TA</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Cek kemiripan arsip & pencatatan judul
+                                        final.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            <a href="{{ route('mahasiswa.status-validasi') }}"
+                                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                <span>Pantau Progress Validasi</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
             </div>
+        @else
+            <!-- ================================================================= -->
+            <!-- MODE FORM INPUT / EDIT JUDUL - MODERN LAYOUT                      -->
+            <!-- ================================================================= -->
+            <form action="{{ route('mahasiswa.pengajuan-judul.simpan') }}" method="POST" id="formPengajuanJudul">
+                @csrf
+                <input type="hidden" name="kode_topik" value="{{ $kodeTopik }}">
+                <input type="hidden" name="nama_topik" value="{{ $namaTopik }}">
+                <input type="hidden" name="dynamic_tags" id="dynamicTagsHidden"
+                    value="{{ implode(', ', $existingTags) }}">
 
-            <div class="flex justify-end pt-4 border-t border-slate-100">
-                <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center space-x-2 transition cursor-pointer">
-                    <span>{{ isset($isEdit) && $isEdit ? 'Simpan Perubahan Judul' : 'Kirim Pengajuan Judul' }}</span>
-                    <svg width="16" height="16" style="width:16px; height:16px;" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                </button>
-            </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        </div>
-    </form>
+                    <!-- KOLOM KIRI: FORM UTAMA (8 COL) -->
+                    <div
+                        class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-8 space-y-6">
 
-    <!-- 3. JIKA BELUM PILIH TOPIK SAMA SEKALI: FORM TERKUNCI -->
-    @else
-    <div class="bg-white rounded-2xl p-12 border border-slate-200 text-center shadow-xs space-y-4">
-        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto border border-slate-200 shadow-xs">
-            <svg width="28" height="28" style="width:28px; height:28px;" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-        </div>
-        
-        <div class="space-y-1.5 max-w-md mx-auto">
-            <h4 class="text-sm font-bold text-slate-800">Form Pengajuan Judul Terkunci</h4>
-            <p class="text-xs text-slate-500 leading-relaxed">
-                Anda belum memilih topik Tugas Akhir. Silakan isi kuesioner rekomendasi topik terlebih dahulu untuk membuka form pengajuan judul.
-            </p>
-        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">
+                                    {{ $pengajuanJudul ? 'Revisi Pengajuan Judul TA' : 'Formulir Pengajuan Judul TA' }}
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Lengkapi seluruh kolom bertanda (<span class="text-rose-500 font-bold">*</span>)
+                                    sebelum mengirim ke Dosen Pembimbing.
+                                </p>
+                            </div>
+                            @if ($pengajuanJudul)
+                                <a href="{{ route('mahasiswa.pengajuan-judul') }}"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                                    Batal Edit
+                                </a>
+                            @endif
+                        </div>
 
-        <div class="pt-2">
-            <a href="{{ route('mahasiswa.pengajuan-topik') }}" class="inline-block px-6 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-md hover:bg-blue-700 transition">
-                Pilih Topik Sekarang &rarr;
-            </a>
-        </div>
+                        <!-- 1. Judul TA -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 mb-2">
+                                Judul Tugas Akhir <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" name="judul_ta" required
+                                value="{{ old('judul_ta', $pengajuanJudul->judul_ta ?? '') }}"
+                                placeholder="{{ $placeholderAktif['judul'] }}"
+                                class="w-full px-4 py-3.5 text-xs font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition">
+                        </div>
+
+                        <!-- 2. Conditional Field: Game (A3) vs Non-Game -->
+                        @if ($kodeTopik === 'A3')
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-2">Genre Game</label>
+                                    <input type="text" name="genre_game"
+                                        value="{{ old('genre_game', $pengajuanJudul->genre_game ?? '') }}"
+                                        placeholder="Contoh: 2D Action-Adventure Souls-like / Edukasi"
+                                        class="w-full px-4 py-3 text-xs font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-800 mb-2">Target Platform</label>
+                                    <input type="text" name="tools_game"
+                                        value="{{ old('tools_game', $pengajuanJudul->tools_game ?? '') }}"
+                                        placeholder="Contoh: PC (Windows) / Android / WebGL"
+                                        class="w-full px-4 py-3 text-xs font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition">
+                                </div>
+                            </div>
+                        @else
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800 mb-2">Jenis Studi Kasus /
+                                    Mitra</label>
+                                <input type="text" name="jenis_kasus"
+                                    value="{{ old('jenis_kasus', $pengajuanJudul->jenis_kasus ?? '') }}"
+                                    placeholder="{{ $placeholderAktif['kasus'] ?? '' }}"
+                                    class="w-full px-4 py-3 text-xs font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition">
+                            </div>
+                        @endif
+
+                        <!-- 3. KEBUTUHAN FUNGSIONAL / TEKNOLOGI / API -->
+                        <div class="space-y-3 p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">
+                                    Kebutuhan Fungsional / Teknologi / API
+                                </label>
+                                <span id="tagCounterBadge"
+                                    class="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                    0 dipilih (Disarankan min. 3)
+                                </span>
+                            </div>
+
+                            <!-- Input + Dropdown Rekomendasi Dinamis -->
+                            <div class="relative" id="tagAutocompleteWrapper">
+                                <div class="flex items-center gap-2">
+                                    <div class="relative flex-1">
+                                        <input type="text" id="tagSearchInput" autocomplete="off"
+                                            placeholder="Klik untuk melihat rekomendasi atau ketik teknologi..."
+                                            class="w-full px-4 py-3 pr-9 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-2xl focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition">
+                                        <button type="button" id="toggleDropdownBtn"
+                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <button type="button" id="addCustomTagBtn"
+                                        class="px-5 py-3 bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-bold rounded-2xl transition shrink-0 cursor-pointer shadow-xs">
+                                        + Tambah
+                                    </button>
+                                </div>
+
+                                <!-- DROPDOWN MENU REKOMENDASI -->
+                                <div id="tagDropdownList"
+                                    class="hidden absolute left-0 right-24 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-slate-100">
+                                </div>
+                            </div>
+
+                            <!-- Quick-Pick Rekomendasi Cepat Sesuai Topik -->
+                            <div class="pt-1">
+                                <span class="text-[11px] font-semibold text-slate-500 block mb-2">
+                                    Rekomendasi cepat topik <strong class="text-slate-700">{{ $namaTopik }}</strong>:
+                                </span>
+                                <div id="quickPickContainer" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
+                            <!-- Container Badge Tag Terpilih -->
+                            <div id="selectedTagsContainer"
+                                class="min-h-[48px] p-3.5 bg-white border border-dashed border-slate-300 rounded-2xl flex flex-wrap items-center gap-2">
+                                <span id="emptyTagHint" class="text-[11px] text-slate-400 italic">
+                                    Belum ada kebutuhan fungsional dipilih. Pilih minimal 3 item dari dropdown atau ketik
+                                    manual.
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 4. Deskripsi Singkat -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 mb-2">
+                                Deskripsi Singkat & Latar Belakang Masalah <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea name="deskripsi_judul" rows="4" required placeholder="{{ $placeholderAktif['deskripsi'] }}"
+                                class="w-full px-4 py-3 text-xs font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition leading-relaxed">{{ old('deskripsi_judul', $pengajuanJudul->deskripsi_judul ?? '') }}</textarea>
+                        </div>
+
+                    </div>
+
+                    <!-- KOLOM KANAN: RINGKASAN & SUBMIT (4 COL) -->
+                    <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-6">
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                                Ringkasan Plotting
+                            </h3>
+
+                            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 flex items-start gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xs font-extrabold shrink-0">
+                                    {{ $kodeTopik }}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider block">
+                                        Topik Terpilih
+                                    </span>
+                                    <p class="text-xs font-extrabold text-slate-900 mt-0.5 leading-snug">
+                                        {{ $namaTopik }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-start gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <span
+                                        class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider block">
+                                        Dosen Pembimbing
+                                    </span>
+                                    <p class="text-xs font-extrabold text-slate-900 mt-0.5 leading-snug">
+                                        {{ $namaDospem }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500 leading-relaxed">
+                                Pastikan judul sesuai dengan batas minimum topik pilihan Anda agar proses validasi Dosen &
+                                Gugus TA berjalan lancar.
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-3.5 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <span>{{ $pengajuanJudul ? 'Simpan Perubahan Judul' : 'Ajukan Judul Tugas Akhir' }}</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        @endif
+
     </div>
-    @endif
 
-</div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const suggestions = @json($listRekomendasi);
+            let selectedTags = @json($existingTags);
 
-<script>
-    function pengajuanJudulApp(kodeTopik, initialTags = []) {
-        return {
-            tags: initialTags,
-            searchQuery: '',
-            openDropdown: false,
-            kodeTopik: kodeTopik,
-            
-            get dynamicTagLabel() {
-                if (this.kodeTopik === 'A2' || this.kodeTopik.includes('IoT')) return 'Sensor yang Digunakan (Jumlah Dinamis)';
-                if (this.kodeTopik === 'A5' || this.kodeTopik.includes('SPK') || this.kodeTopik.includes('Mining')) return 'Metode Datamining / SPK (Jumlah Dinamis)';
-                return 'Integrasi Sistem (Layanan / API Pihak ketiga)';
-            },
+            const searchInput = document.getElementById('tagSearchInput');
+            const toggleBtn = document.getElementById('toggleDropdownBtn');
+            const addBtn = document.getElementById('addCustomTagBtn');
+            const dropdownList = document.getElementById('tagDropdownList');
+            const quickPickContainer = document.getElementById('quickPickContainer');
+            const selectedContainer = document.getElementById('selectedTagsContainer');
+            const hiddenInput = document.getElementById('dynamicTagsHidden');
+            const counterBadge = document.getElementById('tagCounterBadge');
+            const wrapper = document.getElementById('tagAutocompleteWrapper');
 
-            get dynamicPlaceholder() {
-                if (this.kodeTopik === 'A2' || this.kodeTopik.includes('IoT')) return 'Ketik/Cari nama sensor...';
-                if (this.kodeTopik === 'A5' || this.kodeTopik.includes('SPK') || this.kodeTopik.includes('Mining')) return 'Ketik/Cari nama metode (misal: SAW, AHP, C4.5)...';
-                return 'Ketik/Cari API atau Layanan...';
-            },
+            if (!searchInput) return;
 
-            get masterList() {
-                if (this.kodeTopik === 'A2' || this.kodeTopik.includes('IoT')) {
-                    return [
-                        'Sensor DHT11', 'Sensor DHT22', 'Sensor LM35', 'Sensor DS18B20',
-                        'Sensor Ultrasonik (HC-SR04)', 'Sensor PIR', 'Sensor RCWL-0516',
-                        'Sensor VL53L0X', 'Sensor Gas MQ-2', 'Sensor Gas MQ-135',
-                        'Soil Moisture Sensor', 'Water Level Sensor', 'Rain Sensor',
-                        'pH Sensor', 'TDS Sensor', 'Sensor Arus ACS712', 'Voltage Sensor',
-                        'Load Cell', 'Modul HX711', 'RFID RC522', 'RFID PN532',
-                        'Fingerprint AS608', 'Barcode Scanner Module', 'QR Code Scanner Module',
-                        'GPS NEO-6M', 'Gyroscope MPU6050', 'Speed Sensor'
-                    ];
-                }
-
-                if (this.kodeTopik === 'A5' || this.kodeTopik.includes('SPK') || this.kodeTopik.includes('Mining')) {
-                    return [
-                        'AHP (Analytical Hierarchy Process)', 'SAW (Simple Additive Weighting)',
-                        'TOPSIS', 'VIKOR', 'PROMETHEE', 'Profile Matching',
-                        'WP (Weighted Product)', 'MABAC', 'COPRAS', 'K-Means Clustering',
-                        'K-Medoids Clustering', 'C4.5 / Decision Tree', 'Naive Bayes',
-                        'K-NN (K-Nearest Neighbors)', 'SVM (Support Vector Machine)',
-                        'Random Forest', 'Algoritma Apriori', 'FP-Growth',
-                        'Neural Network', 'Backpropagation'
-                    ];
-                }
-
-                return [
-                    'WhatsApp Gateway', 'Fonnte API', 'Wablas API', 'Twilio API',
-                    'Telegram Bot API', 'SMTP Email', 'SendGrid API', 'Mailgun API',
-                    'Firebase Cloud Messaging (FCM)', 'SMS Gateway', 'Zenziva API',
-                    'Midtrans Payment Gateway', 'Xendit Payment Gateway', 'Doku Payment Gateway',
-                    'Tripay Payment Gateway', 'Google Maps API', 'Google Calender API',
-                    'OpenStreetMap API', 'Leaflet.js', 'Mapbox API', 'Google OAuth',
-                    'Facebook Login API', 'OAuth2', 'OpenAI API', 'ChatGPT API',
-                    'Google Cloud Vision API', 'OCR API', 'Face Recognition API',
-                    'AWS S3 Storage', 'Firebase Storage', 'RajaOngkir API',
-                    'RESTful API External', 'Custom Webhook', 'SIAKAD API'
-                ];
-            },
-
-            get filteredOptions() {
-                if (this.searchQuery.trim() === '') return [];
-                let q = this.searchQuery.toLowerCase().replace(/[^a-z0-9]/g, '');
-                return this.masterList.filter(item => {
-                    let cleanItem = item.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return cleanItem.includes(q) && !this.tags.includes(item);
-                });
-            },
-
-            addTag(val) {
-                let cleanVal = val.trim();
-                if (cleanVal !== '' && !this.tags.includes(cleanVal)) {
-                    this.tags.push(cleanVal);
-                }
-                this.searchQuery = '';
-                this.openDropdown = false;
-            },
-
-            selectTopMatch() {
-                if (this.searchQuery.trim() === '') return;
-                if (this.filteredOptions.length > 0) {
-                    this.addTag(this.filteredOptions[0]);
+            function syncHiddenAndCounter() {
+                hiddenInput.value = selectedTags.join(', ');
+                const count = selectedTags.length;
+                counterBadge.textContent = `${count} dipilih (Disarankan min. 3)`;
+                if (count >= 3) {
+                    counterBadge.className =
+                        'text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
                 } else {
-                    this.addTag(this.searchQuery);
+                    counterBadge.className =
+                        'text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200';
                 }
-            },
-
-            removeTag(index) {
-                this.tags.splice(index, 1);
             }
-        }
-    }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+            function renderSelectedTags() {
+                selectedContainer.innerHTML = '';
+                if (selectedTags.length === 0) {
+                    selectedContainer.innerHTML =
+                        `<span class="text-[11px] text-slate-400 italic">Belum ada kebutuhan fungsional dipilih. Pilih minimal 3 item dari dropdown atau ketik manual.</span>`;
+                } else {
+                    selectedTags.forEach((tag, index) => {
+                        const badge = document.createElement('span');
+                        badge.className =
+                            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs';
+                        badge.innerHTML = `
+                            <span>⚡ ${tag}</span>
+                            <button type="button" data-idx="${index}" class="remove-tag-btn text-indigo-400 hover:text-rose-600 font-extrabold ml-0.5 cursor-pointer">&times;</button>
+                        `;
+                        selectedContainer.appendChild(badge);
+                    });
+                }
+                syncHiddenAndCounter();
+                renderQuickPicks();
+            }
+
+            function renderQuickPicks() {
+                quickPickContainer.innerHTML = '';
+                suggestions.slice(0, 6).forEach(item => {
+                    const isPicked = selectedTags.some(t => t.toLowerCase() === item.toLowerCase());
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = isPicked ?
+                        'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default' :
+                        'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
+                    btn.textContent = isPicked ? `✓ ${item}` : `+ ${item}`;
+                    if (!isPicked) {
+                        btn.addEventListener('click', () => addTag(item));
+                    }
+                    quickPickContainer.appendChild(btn);
+                });
+            }
+
+            function renderDropdown(keyword = '') {
+                const q = keyword.trim().toLowerCase();
+                const filtered = suggestions.filter(item => {
+                    const notSelected = !selectedTags.some(t => t.toLowerCase() === item.toLowerCase());
+                    const matchQuery = q === '' || item.toLowerCase().includes(q);
+                    return notSelected && matchQuery;
+                });
+
+                dropdownList.innerHTML = '';
+
+                if (filtered.length === 0 && q === '') {
+                    dropdownList.classList.add('hidden');
+                    return;
+                }
+
+                filtered.forEach(item => {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className =
+                        'w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center justify-between transition cursor-pointer';
+                    row.innerHTML = `
+                        <span>${item}</span>
+                        <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">+ Pilih</span>
+                    `;
+                    row.addEventListener('click', () => {
+                        addTag(item);
+                        searchInput.value = '';
+                        renderDropdown('');
+                        searchInput.focus();
+                    });
+                    dropdownList.appendChild(row);
+                });
+
+                if (q !== '' && !suggestions.some(s => s.toLowerCase() === q) && !selectedTags.some(t => t
+                        .toLowerCase() === q)) {
+                    const customRow = document.createElement('button');
+                    customRow.type = 'button';
+                    customRow.className =
+                        'w-full text-left px-4 py-2.5 text-xs font-bold text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100 flex items-center justify-between transition cursor-pointer';
+                    customRow.innerHTML = `
+                        <span>Tambah kustom: "${keyword.trim()}"</span>
+                        <span class="text-[10px] font-extrabold bg-indigo-600 text-white px-2 py-0.5 rounded-md">Enter ↵</span>
+                    `;
+                    customRow.addEventListener('click', () => {
+                        addTag(keyword.trim());
+                        searchInput.value = '';
+                        dropdownList.classList.add('hidden');
+                    });
+                    dropdownList.appendChild(customRow);
+                }
+
+                if (dropdownList.children.length > 0) {
+                    dropdownList.classList.remove('hidden');
+                } else {
+                    dropdownList.classList.add('hidden');
+                }
+            }
+
+            function addTag(value) {
+                const clean = value.trim();
+                if (!clean) return;
+                if (!selectedTags.some(t => t.toLowerCase() === clean.toLowerCase())) {
+                    selectedTags.push(clean);
+                    renderSelectedTags();
+                }
+            }
+
+            searchInput.addEventListener('focus', () => renderDropdown(searchInput.value));
+            searchInput.addEventListener('input', () => renderDropdown(searchInput.value));
+
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (searchInput.value.trim() !== '') {
+                        addTag(searchInput.value);
+                        searchInput.value = '';
+                        renderDropdown('');
+                    }
+                }
+            });
+
+            toggleBtn.addEventListener('click', function() {
+                if (dropdownList.classList.contains('hidden')) {
+                    renderDropdown(searchInput.value);
+                    searchInput.focus();
+                } else {
+                    dropdownList.classList.add('hidden');
+                }
+            });
+
+            addBtn.addEventListener('click', function() {
+                if (searchInput.value.trim() !== '') {
+                    addTag(searchInput.value);
+                    searchInput.value = '';
+                    dropdownList.classList.add('hidden');
+                }
+            });
+
+            selectedContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-tag-btn')) {
+                    const idx = parseInt(e.target.getAttribute('data-idx'));
+                    selectedTags.splice(idx, 1);
+                    renderSelectedTags();
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!wrapper.contains(e.target)) {
+                    dropdownList.classList.add('hidden');
+                }
+            });
+
+            renderSelectedTags();
+        });
+    </script>
 @endsection

@@ -17,14 +17,14 @@ class MahasiswaController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%") // Diubah dari 'name' ke 'nama'
+                $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('nim', 'like', "%{$search}%");
             });
         }
 
         // Filter Tahun Angkatan
         if ($request->filled('angkatan')) {
-            $query->where('angkatan', $request->angkatan); // Sesuaikan juga jika filternya pakai angkatan
+            $query->where('angkatan', $request->angkatan);
         }
 
         $mahasiswa = $query->get();
@@ -35,12 +35,12 @@ class MahasiswaController extends Controller
     {
         $request->validate([
             'nim' => 'required|unique:users,nim',
-            'nama' => 'required', // Diubah dari 'name' ke 'nama'
+            'nama' => 'required',
             'angkatan' => 'required|numeric|digits:4|min:2015|max:2030',
         ], [
             'nim.required' => 'NIM wajib diisi!',
             'nim.unique' => 'NIM sudah terdaftar di sistem!',
-            'nama.required' => 'Nama lengkap wajib diisi!', // Diubah dari 'name.required'
+            'nama.required' => 'Nama lengkap wajib diisi!',
             'angkatan.required' => 'Tahun angkatan wajib diisi!',
             'angkatan.numeric' => 'Tahun angkatan harus berupa angka!',
             'angkatan.digits' => 'Tahun angkatan harus 4 digit angka!',
@@ -50,9 +50,9 @@ class MahasiswaController extends Controller
 
         User::create([
             'nim' => $request->nim,
-            'nama' => $request->nama, // Diubah dari 'name' ke 'nama'
+            'nama' => $request->nama,
             'email' => $request->nim . '@mhs.politala.ac.id',
-            'angkatan' => $request->angkatan, // Sesuai kolom database 'angkatan'
+            'angkatan' => $request->angkatan,
             'status_aktif' => 'Aktif',
             'role' => 'mahasiswa',
             'password' => bcrypt('password'),
@@ -73,7 +73,7 @@ class MahasiswaController extends Controller
     {
         $request->validate([
             'nim' => 'required|unique:users,nim,' . $id,
-            'nama' => 'required', // Diubah dari 'name' ke 'nama'
+            'nama' => 'required',
             'angkatan' => 'required|numeric|digits:4|min:2015|max:2030',
             'status_aktif' => 'required',
         ], [
@@ -91,8 +91,8 @@ class MahasiswaController extends Controller
         $mhs = User::findOrFail($id);
         $mhs->update([
             'nim' => $request->nim,
-            'nama' => $request->nama, // Diubah dari 'name' ke 'nama'
-            'email' => $request->nim . '@mhs.politala.ac.id',
+            'nama' => $request->nama,
+            // Kolom 'email' dihapus dari sini agar email Google asli tidak tertimpa
             'angkatan' => $request->angkatan,
             'status_aktif' => $request->status_aktif,
         ]);
@@ -136,17 +136,27 @@ class MahasiswaController extends Controller
             $tahunAngkatan = isset($row[3]) ? trim($row[3]) : '';
 
             if (!empty($nim) && strtolower($nim) !== 'nim') {
-                User::updateOrCreate(
-                    ['nim' => $nim],
-                    [
-                        'nama'           => $nama, // Diubah dari 'name' ke 'nama'
-                        'email'          => $nim . '@mhs.politala.ac.id',
-                        'angkatan'       => $tahunAngkatan,
-                        'status_aktif'   => 'Aktif',
-                        'role'           => 'mahasiswa',
-                        'password'       => Hash::make($nim)
-                    ]
-                );
+                $existingUser = User::where('nim', $nim)->first();
+
+                if ($existingUser) {
+                    // Jika sudah ada, update data akademiknya saja tanpa menimpa email Google
+                    $existingUser->update([
+                        'nama'         => $nama,
+                        'angkatan'     => $tahunAngkatan,
+                        'status_aktif' => 'Aktif',
+                    ]);
+                } else {
+                    // Jika belum ada, buat baru dengan email sementara berbasis NIM
+                    User::create([
+                        'nim'          => $nim,
+                        'nama'         => $nama,
+                        'email'        => $nim . '@mhs.politala.ac.id',
+                        'angkatan'     => $tahunAngkatan,
+                        'status_aktif' => 'Aktif',
+                        'role'         => 'mahasiswa',
+                        'password'     => Hash::make($nim),
+                    ]);
+                }
             }
         }
 

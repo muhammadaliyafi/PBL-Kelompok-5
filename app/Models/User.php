@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Pengajuan;
+use App\Models\Ploting;
 
 class User extends Authenticatable
 {
@@ -49,5 +51,20 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    /**
+     * Relasi ke Pengajuan Topik
+     */
+    /**
+     * Relasi ke Pengajuan Topik/Proposal Mahasiswa
+     */
+    public function pengajuanTopik()
+    {
+        return $this->hasOne(Pengajuan::class, 'user_id');
+    }
+
+    public function ploting()
+    {
+        return $this->hasOne(Ploting::class, 'mahasiswa_id');
     }
 }

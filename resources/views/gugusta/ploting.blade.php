@@ -59,6 +59,16 @@
                         <span>Kelola Bank Topik</span>
                     </a>
 
+                    <!-- BOBOT KRITERIA (AHP) -->
+                    <a href="{{ route('gugus.ahp.index') }}"
+                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
+                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span>Bobot Kriteria (AHP)</span>
+                    </a>
+
                     <a href="{{ url('/gugus-ta/mahasiswa') }}"
                         class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
                         <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,6 +87,7 @@
                         <span>Data Dosen</span>
                     </a>
 
+                    <!-- Ploting Dospem (Active) -->
                     <a href="/gugus-ta/ploting"
                         class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all">
                         <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -107,7 +118,7 @@
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-8 sticky top-0 z-10">
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-8 sticky top-0 z-10 shrink-0">
                 <h1 class="text-sm font-medium text-slate-600">Sistem Informasi Proposal dan Tugas Akhir</h1>
 
                 <div class="relative">
@@ -154,12 +165,30 @@
             </header>
 
             <!-- PAGE CONTENT -->
-            <main class="p-8 max-w-7xl w-full mx-auto">
+            <main class="p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                @if ($errors->any())
+                    <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs shadow-xs">
+                        <div class="flex items-center gap-2 font-bold mb-1">
+                            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Gagal Memproses Data!</span>
+                        </div>
+                        <ul class="list-disc list-inside space-y-0.5 text-rose-700 pl-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
                 @if (session('success'))
                     <div
-                        class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm flex items-center gap-2 shadow-sm">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor"
+                        class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-xs">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
                             </path>
@@ -170,8 +199,9 @@
 
                 @if (session('error'))
                     <div
-                        class="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm flex items-center gap-2 shadow-sm">
-                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-xs">
+                        <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
@@ -179,13 +209,88 @@
                     </div>
                 @endif
 
-                <!-- HEADER SECTION -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <!-- BANNER HEADER -->
+                <div
+                    class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Kelola Ploting Dosen Pembimbing
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Atur dan tetapkan dosen pembimbing untuk mahasiswa
-                            tugas akhir.</p>
+                        <div class="flex items-center gap-2.5 mb-1">
+                            <h3 class="text-base font-bold">Kelola Ploting Dosen Pembimbing</h3>
+                            <span
+                                class="px-2.5 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700">
+                                Penetapan Langsung
+                            </span>
+                        </div>
+                        <p class="text-slate-300 text-xs">Atur dan tetapkan dosen pembimbing secara langsung untuk
+                            mahasiswa Tugas Akhir</p>
+                    </div>
+                    <div
+                        class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl self-start sm:self-auto">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        <span>Otoritas Gugus TA</span>
+                    </div>
+                </div>
+
+                @php
+                    $plotingCollection = collect($plotings ?? []);
+                    $mhsCollection = collect($mahasiswas ?? []);
+                    $dosenCollection = collect($dosens ?? []);
+
+                    $totalTerploting = $plotingCollection->count();
+                    $belumTerploting = max(0, $mhsCollection->count() - $totalTerploting);
+                    $dosenMembimbing = $plotingCollection->pluck('dospem_id')->filter()->unique()->count();
+                @endphp
+
+                <!-- 3 STAT OVERVIEW CARDS -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Mahasiswa Terploting -->
+                    <div
+                        class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sudah
+                                Diploting</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $totalTerploting }}</p>
+                        </div>
+                        <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-200/60">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Belum Diploting -->
+                    <div
+                        class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Belum
+                                Diploting</p>
+                            <p class="text-2xl font-bold text-amber-600 mt-1">{{ $belumTerploting }}</p>
+                        </div>
+                        <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl border border-amber-200/60">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Dosen Terlibat -->
+                    <div
+                        class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Dospem
+                                Terlibat</p>
+                            <p class="text-2xl font-bold text-blue-600 mt-1">{{ $dosenMembimbing }} <span
+                                    class="text-xs font-medium text-slate-400">/
+                                    {{ $dosenCollection->count() }}</span>
+                            </p>
+                        </div>
+                        <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-200/60">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
                     </div>
                 </div>
 
@@ -193,21 +298,31 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
                     <!-- Form Ploting -->
-                    <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm">
-                        <h3
-                            class="text-sm font-semibold text-slate-900 mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
-                            Form Ploting Dospem
-                            <span class="text-[10px] font-normal text-slate-400 uppercase tracking-wider">Manual</span>
-                        </h3>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </span>
+                                <h3 class="text-sm font-bold text-slate-900">Form Ploting Dospem</h3>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 text-[10px] font-semibold text-slate-500 bg-slate-100 rounded-md uppercase tracking-wider">Langsung</span>
+                        </div>
+
                         <form action="/gugus-ta/ploting" method="POST" class="space-y-4" novalidate>
                             @csrf
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 mb-1.5">Pilih Mahasiswa</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih
+                                    Mahasiswa</label>
                                 <select name="mahasiswa_id" required
-                                    class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all cursor-pointer">
+                                    class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-700 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all cursor-pointer">
                                     <option value="">-- Pilih Mahasiswa --</option>
                                     @foreach ($mahasiswas as $mhs)
-                                        <!-- DIUBAH: $mhs->name -> $mhs->nama -->
                                         <option value="{{ $mhs->id }}">{{ $mhs->nim ?? '-' }} -
                                             {{ $mhs->nama }}</option>
                                     @endforeach
@@ -215,41 +330,68 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-slate-700 mb-1.5">Dosen Pembimbing</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Dosen
+                                    Pembimbing</label>
                                 <select name="dospem_id" required
-                                    class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all cursor-pointer">
+                                    class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-700 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all cursor-pointer">
                                     <option value="">-- Pilih Dosen Pembimbing --</option>
                                     @foreach ($dosens as $dosen)
-                                        <!-- DIUBAH: $dosen->name -> $dosen->nama -->
                                         <option value="{{ $dosen->id }}">{{ $dosen->nama }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
-                            <button type="submit"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2.5 rounded-lg transition-colors shadow-sm mt-2">
-                                + Simpan Ploting
-                            </button>
+                            <div class="pt-1">
+                                <button type="submit"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Tetapkan Ploting
+                                </button>
+                            </div>
                         </form>
                     </div>
 
                     <!-- Tabel Daftar Ploting -->
-                    <div
-                        class="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div
-                            class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
-                            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Daftar Ploting
-                                Aktif</span>
+                            class="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftar Ploting
+                                    Dospem</span>
+                                <span
+                                    class="px-2 py-0.5 text-[11px] font-semibold bg-slate-200/70 text-slate-700 rounded-md">
+                                    {{ $plotingCollection->count() }}
+                                </span>
+                            </div>
 
                             <form action="/gugus-ta/ploting" method="GET" class="flex items-center gap-2">
-                                <input type="text" name="search" value="{{ request('search') }}"
-                                    placeholder="Cari mahasiswa / dosen..."
-                                    class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-slate-400 w-44 placeholder:text-slate-400">
+                                <div class="relative">
+                                    <span
+                                        class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-slate-400">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                    </span>
+                                    <input type="text" name="search" value="{{ request('search') }}"
+                                        placeholder="Cari mahasiswa / dosen..."
+                                        class="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600 w-44 sm:w-52 placeholder:text-slate-400">
+                                </div>
+
                                 <button type="submit"
-                                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Cari</button>
+                                    class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
+                                    Cari
+                                </button>
+
                                 @if (request('search'))
                                     <a href="/gugus-ta/ploting"
-                                        class="text-xs text-slate-400 hover:text-slate-600 px-1">Reset</a>
+                                        class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition-colors">
+                                        Reset
+                                    </a>
                                 @endif
                             </form>
                         </div>
@@ -258,49 +400,60 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr
-                                        class="bg-slate-50/80 text-slate-400 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-100">
+                                        class="bg-slate-50/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
                                         <th class="py-3 px-4 w-10 text-center">No</th>
                                         <th class="py-3 px-5">Mahasiswa</th>
                                         <th class="py-3 px-5">Dosen Pembimbing</th>
-                                        <th class="py-3 px-5 text-center">Status</th>
-                                        <th class="py-3 px-5 text-center w-24">Aksi</th>
+                                        <th class="py-3 px-5 text-center w-28">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-xs text-slate-600">
                                     @forelse($plotings as $index => $item)
-                                        <tr class="hover:bg-slate-50/60 transition-colors">
-                                            <td class="py-3 px-4 text-center text-slate-400 font-mono">
-                                                {{ $index + 1 }}</td>
-                                            <td class="py-3 px-5">
-                                                <!-- DIUBAH: $item->mahasiswa->name -> $item->mahasiswa->nama -->
-                                                <div class="font-medium text-slate-900">
-                                                    {{ $item->mahasiswa->nama ?? 'Mahasiswa Terhapus' }}</div>
-                                                <div class="text-[10px] text-slate-400 font-mono">
-                                                    {{ $item->mahasiswa->nim ?? '-' }}</div>
+                                        <tr class="hover:bg-slate-50/70 transition-colors">
+                                            <td class="py-3.5 px-4 text-center text-slate-400 font-mono">
+                                                {{ $index + 1 }}
                                             </td>
-                                            <!-- DIUBAH: $item->dospem->name -> $item->dospem->nama -->
-                                            <td class="py-3 px-5 font-medium text-slate-700">
-                                                {{ $item->dospem->nama ?? 'Dosen Terhapus' }}</td>
-                                            <td class="py-3 px-5 text-center">
-                                                @if ($item->status == 'Disetujui')
-                                                    <span
-                                                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-200/60">Disetujui</span>
-                                                @elseif($item->status == 'Menunggu')
-                                                    <span
-                                                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-600 border border-amber-200/60">Menunggu</span>
-                                                @else
-                                                    <span
-                                                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-200/60">Ditolak</span>
-                                                @endif
+                                            <td class="py-3.5 px-5">
+                                                <div class="flex items-center gap-3">
+                                                    <div
+                                                        class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-[11px] tracking-wider shrink-0">
+                                                        {{ strtoupper(substr($item->mahasiswa->nama ?? 'MH', 0, 2)) }}
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-bold text-slate-900">
+                                                            {{ $item->mahasiswa->nama ?? 'Mahasiswa Terhapus' }}
+                                                        </div>
+                                                        <div class="text-[11px] text-slate-500 font-mono mt-0.5">
+                                                            {{ $item->mahasiswa->nim ?? '-' }}
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td class="py-3 px-5 text-center">
-                                                <div class="flex items-center justify-center gap-1">
-                                                    <!-- DIUBAH: Parameter JS $item->mahasiswa->name -> $item->mahasiswa->nama -->
+                                            <td class="py-3.5 px-5">
+                                                <div class="flex items-center gap-2.5">
+                                                    <span
+                                                        class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/70 flex items-center justify-center text-[10px] font-bold shrink-0">
+                                                        DP
+                                                    </span>
+                                                    <div>
+                                                        <div class="font-semibold text-slate-800">
+                                                            {{ $item->dospem->nama ?? 'Dosen Terhapus' }}
+                                                        </div>
+                                                        @if (!empty($item->dospem->keahlian))
+                                                            <div class="text-[11px] text-slate-400">
+                                                                {{ $item->dospem->keahlian }}
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-3.5 px-5 text-center">
+                                                <div class="flex items-center justify-center gap-1.5">
                                                     <button type="button"
-                                                        onclick="openEditPlotingModal('{{ $item->id }}', '{{ $item->dospem_id }}', '{{ $item->status }}', '{{ $item->mahasiswa->nama ?? '' }}')"
-                                                        class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                                                        title="Edit Data">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                        onclick="openEditPlotingModal('{{ $item->id }}', '{{ $item->dospem_id }}', '{{ addslashes($item->mahasiswa->nama ?? '') }}')"
+                                                        class="p-1.5 text-slate-600 hover:text-blue-600 bg-slate-100/80 hover:bg-blue-50 border border-slate-200/70 hover:border-blue-200 rounded-lg transition-colors cursor-pointer"
+                                                        title="Ganti Dosen Pembimbing">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
                                                             viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                                 stroke-width="2"
@@ -315,10 +468,10 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                            class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
-                                                            title="Hapus Data">
-                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                                viewBox="0 0 24 24">
+                                                            class="p-1.5 text-slate-600 hover:text-rose-600 bg-slate-100/80 hover:bg-rose-50 border border-slate-200/70 hover:border-rose-200 rounded-lg transition-colors cursor-pointer"
+                                                            title="Hapus Ploting">
+                                                            <svg class="w-3.5 h-3.5" fill="none"
+                                                                stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                                     stroke-width="2"
                                                                     d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
@@ -331,8 +484,17 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
-                                                Belum ada data ploting dosen pembimbing.
+                                            <td colspan="4" class="py-12 text-center text-slate-400">
+                                                <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none"
+                                                    stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="1.5"
+                                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                <p class="font-medium text-slate-500">Belum ada data ploting dosen
+                                                    pembimbing</p>
+                                                <p class="text-[11px] text-slate-400 mt-0.5">Tetapkan pasangan
+                                                    mahasiswa dan dosen pembimbing melalui formulir di samping.</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -348,12 +510,16 @@
 
     <!-- MODAL EDIT PLOTING -->
     <div id="editPlotingModal"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4">
-        <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl relative">
-            <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Edit Ploting Dospem</h3>
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Edit Ploting Dospem</h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Perbarui dosen pembimbing yang ditetapkan untuk mahasiswa
+                    </p>
+                </div>
                 <button type="button" onclick="closeEditPlotingModal()"
-                    class="text-slate-400 hover:text-rose-500 transition-colors">
+                    class="text-slate-400 hover:text-white transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12"></path>
@@ -361,113 +527,38 @@
                 </button>
             </div>
 
-            <form id="editPlotingForm" method="POST" class="space-y-4" novalidate>
+            <form id="editPlotingForm" method="POST" class="p-6 space-y-4" novalidate>
                 @csrf
                 @method('PUT')
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1.5">Nama Mahasiswa</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Mahasiswa</label>
                     <input type="text" id="edit_mhs_name" disabled
-                        class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-100 text-slate-500">
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-100 text-slate-500 font-medium">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1.5">Ganti Dosen Pembimbing</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ganti Dosen Pembimbing</label>
                     <select id="edit_dospem_id" name="dospem_id" required
-                        class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all cursor-pointer">
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all cursor-pointer">
                         @foreach ($dosens as $dosen)
-                            <!-- DIUBAH: $dosen->name -> $dosen->nama -->
                             <option value="{{ $dosen->id }}">{{ $dosen->nama }}</option>
                         @endforeach
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1.5">Status Ploting</label>
-                    <select id="edit_status" name="status" required
-                        class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all cursor-pointer">
-                        <option value="Menunggu">Menunggu</option>
-                        <option value="Disetujui">Disetujui</option>
-                        <option value="Ditolak">Ditolak</option>
-                    </select>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 mt-5">
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeEditPlotingModal()"
-                        class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-medium rounded-lg hover:bg-slate-200 transition-colors">Batal</button>
+                        class="px-4 py-2 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">Batal</button>
                     <button type="submit"
-                        class="px-4 py-2 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm">Simpan
+                        class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-xs cursor-pointer">Simpan
                         Perubahan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL GANTI ROLE -->
-    <div id="modalRole" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
-        <div id="modalOverlay"
-            class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer transition-opacity"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden p-6">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-base font-bold text-slate-900">Pilih Hak Akses</h3>
-                <button type="button" id="closeModalRole"
-                    class="text-slate-400 hover:text-rose-500 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="space-y-3">
-                <div
-                    class="w-full flex items-center justify-between p-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-left cursor-default">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                            AG</div>
-                        <div>
-                            <div class="text-sm font-semibold text-blue-900">Admin Gugus TA</div>
-                            <div class="text-[10px] font-medium text-blue-600 uppercase tracking-wider">Sedang Aktif
-                            </div>
-                        </div>
-                    </div>
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-
-                <a href="{{ url('/dosen/dashboard') }}"
-                    class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-left transition-all group">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-700 flex items-center justify-center font-bold text-xs transition-colors">
-                            DP</div>
-                        <div>
-                            <div class="text-sm font-medium text-slate-700 group-hover:text-slate-900">Dosen Pembimbing
-                            </div>
-                            <div class="text-[10px] text-slate-400">2 Mahasiswa Bimbingan</div>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{ url('/koorprodi/dashboard') }}"
-                    class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-left transition-all group">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-700 flex items-center justify-center font-bold text-xs transition-colors">
-                            KP</div>
-                        <div>
-                            <div class="text-sm font-medium text-slate-700 group-hover:text-slate-900">Koordinator
-                                Prodi</div>
-                            <div class="text-[10px] text-slate-400">Akses Penuh Akademik</div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </div>
-    </div>
+    <x-modal-role aktif="gugus_ta" />
 
     <!-- SCRIPT -->
     <script>
@@ -503,12 +594,11 @@
         if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
         if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
 
-        // Modal Edit Ploting
-        function openEditPlotingModal(id, dospemId, status, mhsName) {
+        // Modal Edit Ploting (tanpa status)
+        function openEditPlotingModal(id, dospemId, mhsName) {
             document.getElementById('editPlotingForm').action = '/gugus-ta/ploting/' + id;
             document.getElementById('edit_mhs_name').value = mhsName;
             document.getElementById('edit_dospem_id').value = dospemId;
-            document.getElementById('edit_status').value = status;
 
             const modal = document.getElementById('editPlotingModal');
             if (modal) {

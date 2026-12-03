@@ -6,19 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Ploting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PlotingController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil data mahasiswa (HANYA role mahasiswa) & dosen untuk dropdown
-        $mahasiswas = User::where('role', 'mahasiswa')->get();
-        $dosens     = User::where('role', 'dosen')->get();
+        // Ambil HANYA mahasiswa yang SUDAH mengajukan topik dan BELUM punya ploting aktif
+        $mahasiswas = User::where('role', 'mahasiswa')
+            ->whereHas('pengajuanTopik')
+            ->get();
+        $dosens = User::where('role', 'dosen')->get();
 
         // Ambil data ploting beserta relasi mahasiswa & dosen
         $query = Ploting::with(['mahasiswa', 'dospem']);
 
-        // Fitur Cari (Ubah 'name' ke 'nama')
+        // Fitur Cari
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->whereHas('mahasiswa', function ($q) use ($search) {
@@ -83,8 +86,16 @@ class PlotingController extends Controller
     public function destroy($id)
     {
         $ploting = Ploting::findOrFail($id);
+
+        // Bersihkan pengajuan judul yang belum ACC Final agar kunci topik mahasiswa terbuka kembali
+        DB::table('pengajuan_juduls')
+            ->where('user_id', $ploting->mahasiswa_id)
+            ->whereNotIn('status', ['Disetujui', 'ACC Final', 'Disetujui Gugus TA'])
+            ->delete();
+
+        // Hapus data ploting
         $ploting->delete();
 
-        return redirect()->back()->with('success', 'Data ploting berhasil dihapus!');
+        return redirect()->back()->with('success', 'Data ploting berhasil dihapus dan kunci topik mahasiswa telah dibuka kembali!');
     }
 }
