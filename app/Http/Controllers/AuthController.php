@@ -32,12 +32,14 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
-            // Arahkan sesuai role user di database
+            // Arahkan sesuai role & status verifikasi user di database
             return match ($user->role) {
-                'admin', 'gugus_ta'   => redirect()->route('gugusta.dashboard'),
+                'admin', 'gugus_ta'    => redirect()->route('gugusta.dashboard'),
                 'koorprodi', 'kaprodi' => redirect()->route('koorprodi.dashboard'),
-                'dosen', 'dospem'     => redirect()->route('dosen.dashboard'),
-                default               => redirect()->route('mahasiswa.dashboard'),
+                'dosen', 'dospem'      => redirect()->route('dosen.dashboard'),
+                default                => $user->status_verifikasi !== 'approved'
+                    ? redirect()->route('mahasiswa.status-verifikasi')
+                    : redirect()->route('mahasiswa.dashboard'),
             };
         }
 

@@ -31,10 +31,10 @@ class DashboardController extends Controller
             $totalTerploting = $bimbinganPerDosen->sum();
         }
 
-        // Rata-rata beban riil (mahasiswa yang sudah terploting / jumlah dosen)
-        $avgBeban = $totalDosen > 0 ? round($totalTerploting / $totalDosen, 1) : 0;
+        // Rata-rata beban riil (2 desimal agar 1/23 terbaca 0.04, bukan 0)
+        $avgBeban = $totalDosen > 0 ? round($totalTerploting / $totalDosen, 2) : 0;
 
-        // 2. Tren Topik & Topik Paling Diminati (prioritas pengajuan aktif, fallback ke arsip)
+        // 2. Tren Topik & Topik Paling Diminati
         $topikStats = collect();
 
         if (Schema::hasTable('pengajuan_topiks') && Schema::hasColumn('pengajuan_topiks', 'nama_topik')) {
@@ -66,19 +66,38 @@ class DashboardController extends Controller
             $chartTopikData = [0, 0, 0, 0, 0];
         }
 
-        // 3. Susun Data Dosen + Kuota & Total Bimbingan Riil
+        // 3. Susun Data Dosen + Peran & Hak Akses, Proporsi Beban & Total Bimbingan
         $kuotaMaksimal = 10;
-        $dosenList = $dosenRaw->map(function ($dosen) use ($bimbinganPerDosen, $kuotaMaksimal) {
+        $dosenList = $dosenRaw->map(function ($dosen) use ($bimbinganPerDosen, $kuotaMaksimal, $totalTerploting) {
             $jumlahBimbingan = $bimbinganPerDosen[$dosen->id] ?? 0;
             $kapasitas = $dosen->kuota ?? $kuotaMaksimal;
             $sisa = max(0, $kapasitas - $jumlahBimbingan);
             $persenSisa = $kapasitas > 0 ? round(($sisa / $kapasitas) * 100) : 0;
 
+            $persenProporsi = $totalTerploting > 0
+                ? round(($jumlahBimbingan / $totalTerploting) * 100, 1)
+                : 0;
+
+            // Sinkronkan Peran & Hak Akses sesuai master Data Dosen Gugus TA
+            $rawPeran = trim((string) ($dosen->keahlian ?? ''));
+            if (in_array($rawPeran, ['Dosen Pembimbing & Koorprodi', 'Dosen Pembimbing & Gugus TA', 'Dosen Pembimbing'])) {
+                $peranLabel = $rawPeran;
+            } elseif ($dosen->role === 'koorprodi') {
+                $peranLabel = 'Dosen Pembimbing & Koorprodi';
+            } elseif (in_array($dosen->role, ['admin', 'gugus_ta'])) {
+                $peranLabel = 'Dosen Pembimbing & Gugus TA';
+            } else {
+                $peranLabel = 'Dosen Pembimbing';
+            }
+
+            $dosen->peran_label = $peranLabel;
             $dosen->total_bimbingan = $jumlahBimbingan;
             $dosen->kapasitas_maks = $kapasitas;
             $dosen->sisa_kuota_angka = $sisa;
             $dosen->persen_sisa = $persenSisa;
             $dosen->sisa_kuota = "{$sisa} slot ({$persenSisa}%)";
+            $dosen->persen_proporsi = $persenProporsi;
+            $dosen->persen_bar = min(100, $persenProporsi);
 
             return $dosen;
         })->sortByDesc('total_bimbingan')->values();
@@ -100,12 +119,9 @@ class DashboardController extends Controller
         ));
     }
 
-    /**
-     * Helper Query Rekapitulasi Progres Seluruh Mahasiswa TA
-     */
     private function buildRekapQuery(Request $request)
     {
-        $search = trim((string) $request->input('search'));
+        $search = trim((string)$request->input('search'));
         $statusFilter = $request->input('status');
         $topikFilter = $request->input('topik');
         $tahunFilter = $request->input('tahun');
@@ -132,7 +148,7 @@ class DashboardController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('mhs.nama', 'like', "%{$search}%")
+                $q->where('mhs.nama', 'like', "\%{$search}%")
                     ->orWhere('mhs.nim', 'like', "%{$search}%")
                     ->orWhere('pj.judul_ta', 'like', "%{$search}%")
                     ->orWhere('dsn.nama', 'like', "%{$search}%");
@@ -163,13 +179,9 @@ class DashboardController extends Controller
         return $query->orderBy('mhs.nim', 'asc');
     }
 
-    /**
-     * Skenario 2: Monitoring Progres Mahasiswa
-     */
     public function rekapitulasi(Request $request)
     {
         $rekapList = $this->buildRekapQuery($request)->get()->map(function ($row) {
-            // Tentukan label tahapan progres mahasiswa secara jelas
             if (!$row->nama_topik) {
                 $row->status_progres = 'Belum Pilih Topik';
                 $row->badge_color = 'bg-slate-100 text-slate-600 border-slate-200';
@@ -211,9 +223,6 @@ class DashboardController extends Controller
         return view('koorprodi.rekapitulasi', compact('rekapList', 'listTopik', 'listTahun'));
     }
 
-    /**
-     * Skenario 5: Ekspor Laporan Rekapitulasi (Format Excel CSV)
-     */
     public function exportRekapitulasi(Request $request)
     {
         $data = $this->buildRekapQuery($request)->get();
@@ -226,7 +235,6 @@ class DashboardController extends Controller
 
         $callback = function () use ($data) {
             $file = fopen('php://output', 'w');
-            // UTF-8 BOM agar Excel langsung memisahkan kolom dengan rapi
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
             fputcsv($file, [

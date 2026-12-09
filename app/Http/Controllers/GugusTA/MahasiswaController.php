@@ -11,7 +11,15 @@ class MahasiswaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::where('role', 'mahasiswa');
+        // 1. Ambil daftar mahasiswa baru yang lolos filter NIM dan menunggu ACC Gugus TA
+        $mahasiswaPending = User::where('role', 'mahasiswa')
+            ->where('status_verifikasi', 'pending')
+            ->latest()
+            ->get();
+
+        // 2. Daftar mahasiswa resmi (yang sudah approved atau ditolak)
+        $query = User::where('role', 'mahasiswa')
+            ->where('status_verifikasi', '!=', 'pending');
 
         // Filter Pencarian (Berdasarkan Nama atau NIM)
         if ($request->filled('search')) {
@@ -27,8 +35,59 @@ class MahasiswaController extends Controller
             $query->where('angkatan', $request->angkatan);
         }
 
+        // Filter Status Aktif
+        if ($request->filled('status_aktif')) {
+            $query->where('status_aktif', $request->status_aktif);
+        }
+
+        // Filter Veteran
+        if ($request->filled('veteran')) {
+            $query->whereRaw('(YEAR(CURDATE()) - angkatan) >= 3');
+        }
+
         $mahasiswa = $query->get();
-        return view('gugusta.mahasiswa.index', compact('mahasiswa'));
+
+        return view('gugusta.mahasiswa.index', compact('mahasiswa', 'mahasiswaPending'));
+    }
+
+    // Proses ACC Verifikasi Kelayakan 4 Semester
+    public function accVerifikasi($id)
+    {
+        $mhs = User::where('role', 'mahasiswa')->findOrFail($id);
+
+        // Otomatis isi tahun angkatan dari 2 digit awal NIM jika masih kosong
+        $angkatan = $mhs->angkatan;
+        if (empty($angkatan) && !empty($mhs->nim) && strlen($mhs->nim) >= 2 && is_numeric(substr($mhs->nim, 0, 2))) {
+            $angkatan = '20' . substr($mhs->nim, 0, 2);
+        }
+
+        $mhs->update([
+            'status_verifikasi'  => 'approved',
+            'catatan_verifikasi' => null,
+            'angkatan'           => $angkatan,
+            'status_aktif'       => $mhs->status_aktif ?? 'Aktif',
+        ]);
+
+        return redirect()->back()->with('success', "Akun {$mhs->nama} ({$mhs->nim}) berhasil di-ACC dan resmi masuk ke sistem!");
+    }
+
+    // Proses Tolak Verifikasi Kelayakan 4 Semester
+    public function tolakVerifikasi(Request $request, $id)
+    {
+        $request->validate([
+            'catatan_verifikasi' => 'required|string|max:255',
+        ], [
+            'catatan_verifikasi.required' => 'Alasan penolakan wajib diisi agar mahasiswa mengetahui penyebabnya!',
+        ]);
+
+        $mhs = User::where('role', 'mahasiswa')->findOrFail($id);
+
+        $mhs->update([
+            'status_verifikasi'  => 'rejected',
+            'catatan_verifikasi' => $request->catatan_verifikasi,
+        ]);
+
+        return redirect()->back()->with('success', "Pengajuan akses {$mhs->nama} ({$mhs->nim}) telah ditolak.");
     }
 
     public function store(Request $request)
@@ -54,6 +113,7 @@ class MahasiswaController extends Controller
             'email' => $request->nim . '@mhs.politala.ac.id',
             'angkatan' => $request->angkatan,
             'status_aktif' => 'Aktif',
+            'status_verifikasi' => 'approved',
             'role' => 'mahasiswa',
             'password' => bcrypt('password'),
         ]);
@@ -68,7 +128,6 @@ class MahasiswaController extends Controller
         return redirect()->back()->with('success', 'Semua data mahasiswa berhasil dibersihkan!');
     }
 
-    // Proses simpan perubahan data edit
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -92,7 +151,6 @@ class MahasiswaController extends Controller
         $mhs->update([
             'nim' => $request->nim,
             'nama' => $request->nama,
-            // Kolom 'email' dihapus dari sini agar email Google asli tidak tertimpa
             'angkatan' => $request->angkatan,
             'status_aktif' => $request->status_aktif,
         ]);
@@ -139,22 +197,22 @@ class MahasiswaController extends Controller
                 $existingUser = User::where('nim', $nim)->first();
 
                 if ($existingUser) {
-                    // Jika sudah ada, update data akademiknya saja tanpa menimpa email Google
                     $existingUser->update([
-                        'nama'         => $nama,
-                        'angkatan'     => $tahunAngkatan,
-                        'status_aktif' => 'Aktif',
+                        'nama'              => $nama,
+                        'angkatan'          => $tahunAngkatan,
+                        'status_aktif'      => 'Aktif',
+                        'status_verifikasi' => 'approved',
                     ]);
                 } else {
-                    // Jika belum ada, buat baru dengan email sementara berbasis NIM
                     User::create([
-                        'nim'          => $nim,
-                        'nama'         => $nama,
-                        'email'        => $nim . '@mhs.politala.ac.id',
-                        'angkatan'     => $tahunAngkatan,
-                        'status_aktif' => 'Aktif',
-                        'role'         => 'mahasiswa',
-                        'password'     => Hash::make($nim),
+                        'nim'               => $nim,
+                        'nama'              => $nama,
+                        'email'             => $nim . '@mhs.politala.ac.id',
+                        'angkatan'          => $tahunAngkatan,
+                        'status_aktif'      => 'Aktif',
+                        'status_verifikasi' => 'approved',
+                        'role'              => 'mahasiswa',
+                        'password'          => Hash::make($nim),
                     ]);
                 }
             }

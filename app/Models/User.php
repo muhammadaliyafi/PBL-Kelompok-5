@@ -29,6 +29,8 @@ class User extends Authenticatable
         'password',
         'role',
         'google_id',
+        'catatan_verifikasi',
+        'status_verifikasi',
     ];
 
     /**

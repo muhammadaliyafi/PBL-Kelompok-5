@@ -42,7 +42,7 @@
         <h3>🎓 Sistem Informasi Proposal Tugas Akhir</h3>
     </div>
 
-    <!-- Bagian Konten Utama (Form lu bakal masuk ke sini) -->
+
     <div class="container">
         @yield('content')
     </div>

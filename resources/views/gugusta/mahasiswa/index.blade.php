@@ -211,6 +211,103 @@
                 @endif
 
                 <!-- BANNER HEADER -->
+
+                <!-- KOTAK ANTREAN VERIFIKASI MAHASISWA BARU (LAPISAN 2) -->
+                @if (isset($mahasiswaPending) && $mahasiswaPending->count() > 0)
+                    <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-5 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span
+                                    class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                                    {{ $mahasiswaPending->count() }}
+                                </span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-amber-950">Antrean Verifikasi Kelayakan 4
+                                        Semester</h4>
+                                    <p class="text-xs text-amber-800">
+                                        Mahasiswa berikut lolos filter angkatan NIM (&ge; 2 tahun studi) dan menunggu
+                                        persetujuan Gugus TA untuk masuk ke sistem.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-amber-200 overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr
+                                        class="bg-amber-100/60 text-amber-900 text-[11px] font-bold uppercase tracking-wider border-b border-amber-200">
+                                        <th class="py-2.5 px-4">Mahasiswa</th>
+                                        <th class="py-2.5 px-4">NIM</th>
+                                        <th class="py-2.5 px-4">Est. Angkatan</th>
+                                        <th class="py-2.5 px-4">Waktu Login</th>
+                                        <th class="py-2.5 px-4 text-right">Keputusan Gugus TA</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-amber-100">
+                                    @foreach ($mahasiswaPending as $pending)
+                                        @php
+                                            $estAngkatan =
+                                                !empty($pending->nim) && strlen($pending->nim) >= 2
+                                                    ? '20' . substr($pending->nim, 0, 2)
+                                                    : '-';
+                                        @endphp
+                                        <tr class="hover:bg-amber-50/40">
+                                            <td class="py-3 px-4">
+                                                <div class="font-bold text-slate-900">{{ $pending->nama }}</div>
+                                                <div class="text-[11px] text-slate-500">{{ $pending->email }}</div>
+                                            </td>
+                                            <td class="py-3 px-4 font-mono font-semibold text-slate-800">
+                                                {{ $pending->nim ?? '-' }}
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <span
+                                                    class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[11px]">
+                                                    Angkatan {{ $estAngkatan }}
+                                                </span>
+                                            </td>
+                                            <td class="py-3 px-4 text-slate-500">
+                                                {{ $pending->created_at ? $pending->created_at->diffForHumans() : '-' }}
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <div class="flex items-center justify-end gap-2">
+                                                    <!-- Tombol ACC -->
+                                                    <form action="{{ route('gugusta.mahasiswa.acc', $pending->id) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('ACC mahasiswa {{ addslashes($pending->nama) }} agar bisa masuk ke sistem pengajuan TA?')">
+                                                        @csrf
+                                                        <button type="submit"
+                                                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs">
+                                                            <svg class="w-3.5 h-3.5" fill="none"
+                                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2" d="M5 13l4 4L19 7" />
+                                                            </svg>
+                                                            ACC Masuk
+                                                        </button>
+                                                    </form>
+
+                                                    <!-- Tombol Tolak -->
+                                                    <button type="button"
+                                                        onclick="openTolakVerifikasiModal('{{ $pending->id }}', '{{ addslashes($pending->nama) }}', '{{ $pending->nim }}')"
+                                                        class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                                            viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                        Tolak
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
                 <div
                     class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
@@ -642,7 +739,50 @@
         </div>
     </div>
 
+
+    <!-- MODAL TOLAK VERIFIKASI MAHASISWA -->
+    <div id="tolakVerifikasiModal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-rose-600 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Tolak Akses Mahasiswa</h3>
+                    <p class="text-xs text-rose-100 mt-0.5" id="tolakMhsSubtitle">Mahasiswa belum memenuhi syarat 4
+                        semester</p>
+                </div>
+                <button type="button" onclick="closeTolakVerifikasiModal()"
+                    class="text-rose-200 hover:text-white transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="tolakVerifikasiForm" method="POST" class="p-6 space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Penolakan (Tampil di Layar
+                        Mahasiswa)</label>
+                    <textarea name="catatan_verifikasi" rows="3" required
+                        placeholder="Contoh: Berdasarkan data akademik SIAKAD, Anda masih aktif di Semester 3 (mengulang semester) sehingga belum memenuhi syarat minimal 4 semester."
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-600/10 transition-all"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeTolakVerifikasiModal()"
+                        class="px-4 py-2 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">Batal</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700 transition-colors shadow-xs cursor-pointer">Konfirmasi
+                        Tolak</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <x-modal-role aktif="gugus_ta" />
+
+
 
     <!-- SCRIPT INTERAKTIF -->
     <script>
@@ -724,6 +864,25 @@
 
         function closeEditMhsModal() {
             const modal = document.getElementById('editMhsModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function openTolakVerifikasiModal(id, nama, nim) {
+            document.getElementById('tolakVerifikasiForm').action = '/gugus-ta/mahasiswa/' + id + '/tolak-verifikasi';
+            document.getElementById('tolakMhsSubtitle').textContent = nama + ' (' + nim + ')';
+
+            const modal = document.getElementById('tolakVerifikasiModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeTolakVerifikasiModal() {
+            const modal = document.getElementById('tolakVerifikasiModal');
             if (modal) {
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');

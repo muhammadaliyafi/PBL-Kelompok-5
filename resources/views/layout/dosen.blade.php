@@ -625,6 +625,21 @@
                     Sistem Informasi Proposal dan Tugas Akhir
                 </div>
 
+                @php
+                    $userLogin = Auth::user();
+                    $namaDosen = $userLogin->nama ?? ($userLogin->name ?? 'Dosen Pembimbing');
+                    $emailDosen = $userLogin->email ?? 'dosen@politala.ac.id';
+                    $inisialDosen = strtoupper(substr($namaDosen, 0, 2));
+                    $roleDosen = $userLogin->role ?? 'dosen';
+                    $peranAkses = $userLogin->keahlian ?? '';
+
+                    $punyaGugusTA =
+                        in_array($roleDosen, ['admin', 'gugus_ta']) || $peranAkses === 'Dosen Pembimbing & Gugus TA';
+
+                    $punyaKoorprodi =
+                        in_array($roleDosen, ['koorprodi', 'kaprodi']) ||
+                        $peranAkses === 'Dosen Pembimbing & Koorprodi';
+                @endphp
 
                 <!-- PROFIL DOSEN -->
 
@@ -633,11 +648,11 @@
                     <button type="button" id="profileBtn" class="dosen-profile-btn">
 
                         <span class="dosen-role-label">
-                            Dosen Pembimbing
+                            {{ $namaDosen }}
                         </span>
 
                         <span class="dosen-avatar">
-                            DP
+                            {{ $inisialDosen }}
                         </span>
 
                     </button>
@@ -649,8 +664,8 @@
 
                         <div class="dosen-dropdown-header">
 
-                            <strong>Dosen Pembimbing</strong>
-                            <small>dosen@politala.ac.id</small>
+                            <strong>{{ $namaDosen }}</strong>
+                            <small>{{ $emailDosen }}</small>
 
                         </div>
 
@@ -736,34 +751,33 @@
 
             <div class="dosen-role-list">
 
+                @if ($punyaGugusTA)
+                    <!-- ADMIN GUGUS TA -->
+                    <a href="{{ url('/gugus-ta/dashboard') }}" class="dosen-role-item">
 
-                <!-- ADMIN GUGUS TA -->
+                        <div class="dosen-role-info">
 
-                <a href="{{ url('/gugus-ta/dashboard') }}" class="dosen-role-item">
+                            <div class="dosen-role-avatar">AG</div>
 
-                    <div class="dosen-role-info">
+                            <div>
 
-                        <div class="dosen-role-avatar">AG</div>
+                                <div class="dosen-role-name">
+                                    Admin Gugus TA
+                                </div>
 
-                        <div>
+                                <div class="dosen-role-desc">
+                                    Pusat Kendali Sistem
+                                </div>
 
-                            <div class="dosen-role-name">
-                                Admin Gugus TA
-                            </div>
-
-                            <div class="dosen-role-desc">
-                                Pusat Kendali Sistem
                             </div>
 
                         </div>
 
-                    </div>
+                    </a>
+                @endif
 
-                </a>
 
-
-                <!-- DOSEN PEMBIMBING -->
-
+                <!-- DOSEN PEMBIMBING (Semua Dosen Punya) -->
                 <div class="dosen-role-item current">
 
                     <div class="dosen-role-info">
@@ -795,29 +809,30 @@
                 </div>
 
 
-                <!-- KOORDINATOR PRODI -->
+                @if ($punyaKoorprodi)
+                    <!-- KOORDINATOR PRODI -->
+                    <a href="{{ url('/koorprodi/dashboard') }}" class="dosen-role-item">
 
-                <a href="{{ url('/koorprodi/dashboard') }}" class="dosen-role-item">
+                        <div class="dosen-role-info">
 
-                    <div class="dosen-role-info">
+                            <div class="dosen-role-avatar">KP</div>
 
-                        <div class="dosen-role-avatar">KP</div>
+                            <div>
 
-                        <div>
+                                <div class="dosen-role-name">
+                                    Koordinator Prodi
+                                </div>
 
-                            <div class="dosen-role-name">
-                                Koordinator Prodi
-                            </div>
+                                <div class="dosen-role-desc">
+                                    Akses Penuh Akademik
+                                </div>
 
-                            <div class="dosen-role-desc">
-                                Akses Penuh Akademik
                             </div>
 
                         </div>
 
-                    </div>
-
-                </a>
+                    </a>
+                @endif
 
             </div>
 

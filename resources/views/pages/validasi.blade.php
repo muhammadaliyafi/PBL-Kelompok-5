@@ -12,7 +12,7 @@
 
     <div class="flex min-h-screen w-full">
 
-        <!-- SIDEBAR DOSEN (Ukuran & bentuk 100% identik dengan layout/dosen.blade.php) -->
+        <!-- SIDEBAR DOSEN -->
         <aside
             class="w-[245px] min-w-[245px] h-screen sticky top-0 bg-[#0f172a] text-white hidden md:flex flex-col justify-between shrink-0 shadow-[3px_0_12px_rgba(0,0,0,0.08)] z-[100]">
             <div>
@@ -81,17 +81,69 @@
 
         <!-- MAIN CONTENT -->
         <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+            @php
+                $userLogin = Auth::user();
+                $namaDosen = $userLogin->nama ?? ($userLogin->name ?? 'Dosen Pembimbing');
+                $emailDosen = $userLogin->email ?? 'dosen@politala.ac.id';
+                $inisialDosen = strtoupper(substr($namaDosen, 0, 2));
+                $roleDosen = $userLogin->role ?? 'dosen';
+                $peranAkses = $userLogin->keahlian ?? '';
+
+                $punyaGugusTA =
+                    in_array($roleDosen, ['admin', 'gugus_ta']) || $peranAkses === 'Dosen Pembimbing & Gugus TA';
+
+                $punyaKoorprodi =
+                    in_array($roleDosen, ['koorprodi', 'kaprodi']) || $peranAkses === 'Dosen Pembimbing & Koorprodi';
+            @endphp
+
             <header
                 class="h-[70px] min-h-[70px] bg-white border-b border-[#e2e8f0] flex items-center justify-between px-[30px] sticky top-0 z-50 gap-[15px]">
                 <h1 class="text-[15px] font-semibold text-[#334155]">Sistem Informasi Proposal dan Tugas Akhir</h1>
-                <div class="flex items-center gap-[12px]">
-                    <span
-                        class="text-[12px] font-semibold text-[#475569] bg-[#f1f5f9] px-[13px] py-[9px] rounded-[8px] border border-[#e2e8f0]">
-                        Dosen Pembimbing
-                    </span>
-                    <div
-                        class="w-[40px] h-[40px] rounded-full bg-[#2864e8] text-white flex items-center justify-center font-extrabold text-[13px]">
-                        DP
+
+                <div class="relative">
+                    <button type="button" id="profileBtn"
+                        class="flex items-center gap-[12px] p-[5px] rounded-[10px] hover:bg-[#f1f5f9] transition-colors cursor-pointer focus:outline-none">
+                        <span
+                            class="text-[12px] font-semibold text-[#475569] bg-[#f1f5f9] px-[13px] py-[9px] rounded-[8px] border border-[#e2e8f0]">
+                            {{ $namaDosen }}
+                        </span>
+                        <div
+                            class="w-[40px] h-[40px] rounded-full bg-[#2864e8] text-white flex items-center justify-center font-extrabold text-[13px]">
+                            {{ $inisialDosen }}
+                        </div>
+                    </button>
+
+                    <!-- DROPDOWN PROFIL -->
+                    <div id="profileDropdown"
+                        class="hidden absolute right-0 mt-2.5 w-56 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-50">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <p class="text-xs font-bold text-slate-800 truncate">{{ $namaDosen }}</p>
+                            <p class="text-[11px] text-slate-500 truncate">{{ $emailDosen }}</p>
+                        </div>
+
+                        <button type="button" id="btnGantiRole"
+                            class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center gap-2.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                            Ganti Role
+                        </button>
+
+                        <form action="/logout" method="POST" class="block w-full">
+                            @csrf
+                            <button type="submit"
+                                class="w-full text-left px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-2.5 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                Keluar Sistem
+                            </button>
+                        </form>
                     </div>
                 </div>
             </header>
@@ -204,7 +256,6 @@
 
                                         <td class="py-4 px-5 align-top text-center whitespace-nowrap">
                                             @if ($isNewWaiting)
-                                                <!-- Tahap 1: Tombol Periksa untuk Mengunci Sementara -->
                                                 <form action="{{ route('dosen.validasi.periksa', $item->id) }}"
                                                     method="POST" class="inline">
                                                     @csrf
@@ -214,7 +265,6 @@
                                                     </button>
                                                 </form>
                                             @else
-                                                <!-- Tahap 2: Sudah Dikunci / Pernah Diperiksa -> Buka Panel Detail Keputusan -->
                                                 <button type="button"
                                                     onclick='openPanelPeriksa(@json($item))'
                                                     class="px-4 py-2 {{ $isLockedChecking ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }} font-bold rounded-xl text-xs transition cursor-pointer">
@@ -244,7 +294,6 @@
         <div onclick="closePanelPeriksa()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden">
 
-            <!-- Header Modal -->
             <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
                 <div class="space-y-1">
                     <span
@@ -260,9 +309,7 @@
                 </button>
             </div>
 
-            <!-- Body Modal -->
             <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs">
-                <!-- Box Info Judul -->
                 <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
                     <span id="panelTopik"
                         class="inline-block px-2.5 py-1 text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 rounded-lg"></span>
@@ -271,7 +318,6 @@
                     <div id="panelTags" class="flex flex-wrap gap-1.5 pt-1"></div>
                 </div>
 
-                <!-- Deskripsi -->
                 <div class="space-y-1.5">
                     <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                         Deskripsi &amp; Latar Belakang
@@ -281,7 +327,6 @@
                     </div>
                 </div>
 
-                <!-- Form Keputusan -->
                 <form id="formKeputusanPanel" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
                     @csrf
                     <div>
@@ -294,7 +339,6 @@
                             class="w-full px-3.5 py-2.5 text-xs bg-slate-50/60 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition"></textarea>
                     </div>
 
-                    <!-- Footer Aksi (Hierarki warna bersih: 1 Primary solid, 2 Secondary subtle) -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                         <button type="submit" name="status" value="Ditolak"
                             class="px-4 py-2.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold rounded-xl transition cursor-pointer">
@@ -313,6 +357,68 @@
                         </div>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GANTI ROLE -->
+    <div id="modalRole" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-5">
+        <div id="modalOverlay" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[3px]"></div>
+
+        <div class="relative w-full max-w-[400px] p-6 bg-white rounded-2xl shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-[17px] font-bold text-slate-800">Pilih Hak Akses</h3>
+                <button type="button" id="closeModalRole"
+                    class="text-2xl leading-none text-slate-400 hover:text-rose-600 cursor-pointer">&times;</button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                @if ($punyaGugusTA)
+                    <a href="{{ url('/gugus-ta/dashboard') }}"
+                        class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+                                AG</div>
+                            <div>
+                                <div class="text-[13px] font-bold text-slate-700">Admin Gugus TA</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Pusat Kendali Sistem</div>
+                            </div>
+                        </div>
+                    </a>
+                @endif
+
+                <div class="flex items-center justify-between p-3.5 bg-blue-50 border-2 border-blue-600 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                            DP</div>
+                        <div>
+                            <div class="text-[13px] font-bold text-blue-800">Dosen Pembimbing</div>
+                            <div class="text-[10px] text-blue-600 mt-0.5">Sedang Aktif</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+
+                @if ($punyaKoorprodi)
+                    <a href="{{ url('/koorprodi/dashboard') }}"
+                        class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+                                KP</div>
+                            <div>
+                                <div class="text-[13px] font-bold text-slate-700">Koordinator Prodi</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Akses Penuh Akademik</div>
+                            </div>
+                        </div>
+                    </a>
+                @endif
             </div>
         </div>
     </div>
@@ -355,13 +461,43 @@
             modal.classList.add('hidden');
         }
 
-        // Otomatis buka modal pemeriksaan setelah dosen klik tombol "Periksa & Kunci"
         if (autoOpenId) {
             const target = proposalsData.find(p => String(p.id) === String(autoOpenId));
             if (target) {
                 openPanelPeriksa(target);
             }
         }
+
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const btnGantiRole = document.getElementById('btnGantiRole');
+        const modalRole = document.getElementById('modalRole');
+        const closeModalRole = document.getElementById('closeModalRole');
+        const modalOverlay = document.getElementById('modalOverlay');
+
+        if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+                    profileDropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        if (btnGantiRole && modalRole) {
+            btnGantiRole.addEventListener('click', () => {
+                profileDropdown.classList.add('hidden');
+                modalRole.classList.remove('hidden');
+            });
+        }
+
+        const tutupModalRole = () => modalRole && modalRole.classList.add('hidden');
+        if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
+        if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
     </script>
 </body>
 

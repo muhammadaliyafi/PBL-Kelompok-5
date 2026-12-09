@@ -52,7 +52,7 @@ class GoogleController extends Controller
                 ->first();
 
             if ($user) {
-                // Perbarui data user & sinkronkan email Google asli (jika sebelumnya memakai email dummy NIM dari Gugus TA)
+                // User sudah terdaftar di database (misal sudah di-import Gugus TA atau pernah login)
                 $user->update([
                     'google_id' => $googleUser->id,
                     'email'     => $email,
@@ -60,23 +60,42 @@ class GoogleController extends Controller
                     'nim'       => ($user->nim === '-' || empty($user->nim)) ? $nim : $user->nim,
                 ]);
             } else {
-                // 4. DAFTARKAN USER BARU (Role default untuk email dosen baru = 'dospem')
+                // 4. USER BARU: FILTER ANGKATAN NIM KHUSUS MAHASISWA (LAPISAN 1)
+                if ($isMahasiswa) {
+                    if (empty($nim) || strlen($nim) < 2) {
+                        return redirect()->route('login')->with('error', 'Akses ditolak! NIM tidak terdeteksi pada akun Google kampus Anda.');
+                    }
+
+                    $tahunAngkatan = (int) ('20' . substr($nim, 0, 2)); // Contoh: "25..." -> 2025
+                    $tahunSekarang = 2027;                // Otomatis tahun berjalan (2026)
+
+                    // Tolak otomatis jika belum mencapai minimal 2 tahun studi (4 semester)
+                    if (($tahunSekarang - $tahunAngkatan) < 2) {
+                        return redirect()->route('login')->with(
+                            'error',
+                            "Akses ditolak! Mahasiswa angkatan {$tahunAngkatan} belum memenuhi syarat minimal 4 semester untuk mengajukan Tugas Akhir."
+                        );
+                    }
+                }
+
+                // Lolos filter angkatan -> Daftarkan dengan status 'pending' (untuk mahasiswa) atau 'approved' (untuk dosen)
                 $role = $isDosen ? 'dospem' : 'mahasiswa';
 
                 $user = User::create([
-                    'nama'      => $cleanName,
-                    'email'     => $email,
-                    'google_id' => $googleUser->id,
-                    'role'      => $role,
-                    'nim'       => $nim,
-                    'password' => bcrypt($nim ?: str()->random(16)),
+                    'nama'              => $cleanName,
+                    'email'             => $email,
+                    'google_id'         => $googleUser->id,
+                    'role'              => $role,
+                    'nim'               => $nim,
+                    'password'          => bcrypt($nim ?: str()->random(16)),
+                    'status_verifikasi' => $isMahasiswa ? 'pending' : 'approved',
                 ]);
             }
 
             // 5. AKTIFKAN SESSION LOGIN
             Auth::login($user);
 
-            // 6. REDIRECT SESUAI ROLE DARI DATABASE
+            // 6. REDIRECT SESUAI ROLE & STATUS VERIFIKASI
             switch ($user->role) {
                 case 'admin':
                 case 'gugus_ta':
@@ -88,9 +107,12 @@ class GoogleController extends Controller
 
                 case 'dospem':
                 case 'dosen':
-                    return redirect()->route('dospem.validasi-judul');
+                    return redirect()->route('dosen.dashboard');
 
                 default:
+                    if ($user->status_verifikasi !== 'approved') {
+                        return redirect()->route('mahasiswa.status-verifikasi');
+                    }
                     return redirect()->route('mahasiswa.dashboard');
             }
         } catch (Exception $e) {

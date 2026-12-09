@@ -18,6 +18,7 @@ use App\Http\Controllers\Dosen\VerifikasiController as DosenVerifikasiController
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboardController;
 use App\Http\Controllers\Mahasiswa\PengajuanTopikController;
 use App\Http\Controllers\Mahasiswa\PengajuanJudulController;
+use App\Http\Middleware\CekVerifikasiMahasiswa;
 
 // Controller Gugus TA
 use App\Http\Controllers\GugusTA\DashboardController as GugusTADashboardController;
@@ -77,7 +78,15 @@ Route::post('/pilih-role', [AuthController::class, 'setRole'])->name('set.role')
 // ==========================================
 // 2. ROUTE MAHASISWA
 // ==========================================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth'])->get('/mahasiswa/status-verifikasi', function () {
+    $user = Auth::user();
+    if ($user->role !== 'mahasiswa' || $user->status_verifikasi === 'approved') {
+        return redirect()->route('mahasiswa.dashboard');
+    }
+    return view('mahasiswa.status_verifikasi', compact('user'));
+})->name('mahasiswa.status-verifikasi');
+
+Route::middleware(['auth', CekVerifikasiMahasiswa::class])->group(function () {
 
     // Dashboard Mahasiswa
     Route::get('/mahasiswa/dashboard', function () {
@@ -681,6 +690,10 @@ Route::middleware(['auth', CekHakAksesDosen::class . ':gugus_ta'])->prefix('gugu
     Route::delete('/mahasiswa/{id}', [MahasiswaController::class, 'destroy']);
     Route::delete('/mahasiswa-delete-all', [MahasiswaController::class, 'deleteAll']);
     Route::post('/mahasiswa/bulk-delete', [MahasiswaController::class, 'bulkDelete']);
+
+    // TAMBAHAN BARU: Verifikasi Kelayakan 4 Semester Mahasiswa Baru
+    Route::post('/mahasiswa/{id}/acc-verifikasi', [MahasiswaController::class, 'accVerifikasi'])->name('gugusta.mahasiswa.acc');
+    Route::post('/mahasiswa/{id}/tolak-verifikasi', [MahasiswaController::class, 'tolakVerifikasi'])->name('gugusta.mahasiswa.tolak');
 
     // Data Dosen
     Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
