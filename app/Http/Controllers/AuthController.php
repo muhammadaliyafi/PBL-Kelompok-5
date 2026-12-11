@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function showLoginForm()
+    {
+        return $this->showFormLogin();
+    }
+
     public function showFormLogin()
     {
         return view('auth.login');
