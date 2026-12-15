@@ -14,23 +14,27 @@
     </style>
 </head>
 
-<body class="bg-[#F1F5F9] min-h-screen flex items-center justify-center p-4">
+<body class="bg-[#F1F5F9] min-h-dvh flex items-center justify-center p-4 sm:p-6">
 
-    <div class="bg-white rounded-3xl shadow-2xl flex max-w-4xl w-full overflow-hidden border border-slate-100">
-        <!-- Banner Kiri (Gambar Wisuda) -->
+    <div
+        class="bg-white rounded-3xl shadow-2xl flex flex-col md:flex-row max-w-4xl w-full overflow-hidden border border-slate-100">
+        <!-- Banner Kiri / Atas (Ilustrasi Wisuda & Identitas) -->
         <div
-            class="hidden md:flex flex-col justify-center items-center w-1/2 bg-[#F8FAFC] p-8 border-r border-slate-100 text-center">
+            class="flex flex-col justify-center items-center w-full md:w-1/2 bg-[#F8FAFC] px-6 py-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 text-center">
             <img src="/img/login-illustration.jpg" onerror="this.onerror=null; this.src='/img/login-illustration.png';"
-                alt="SiPETA Graduation Illustration" class="w-full max-w-xs object-contain mb-4 rounded-xl">
+                alt="SiPETA Graduation Illustration"
+                class="w-44 sm:w-56 md:w-full max-w-xs object-contain mb-3 md:mb-4 rounded-xl">
 
-            <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Sistem Pengajuan<br>Tugas Akhir</h2>
-            <p class="text-slate-400 mt-2 text-sm font-medium">Politeknik Negeri Tanah Laut</p>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 tracking-tight leading-snug">
+                Sistem Pengajuan<br class="hidden md:inline"> Tugas Akhir
+            </h2>
+            <p class="text-slate-400 mt-1 md:mt-2 text-xs md:text-sm font-medium">Politeknik Negeri Tanah Laut</p>
         </div>
 
-        <!-- Form Login Kanan -->
-        <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-            <h3 class="text-2xl font-bold text-slate-800 mb-1">Masuk ke Akun Anda</h3>
-            <p class="text-slate-400 text-sm mb-6">Silahkan Login untuk melanjutkan</p>
+        <!-- Form Login Kanan / Bawah -->
+        <div class="w-full md:w-1/2 p-6 sm:p-8 md:p-12 flex flex-col justify-center">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-1">Masuk ke Akun Anda</h3>
+            <p class="text-slate-400 text-xs sm:text-sm mb-5 md:mb-6">Silahkan Login untuk melanjutkan</p>
 
             @if ($errors->any())
                 <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl font-medium">
@@ -47,22 +51,22 @@
             <form action="{{ route('login.post') }}" method="POST" autocomplete="off" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-2">Email atau NIP</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5 sm:mb-2">Email atau NIP</label>
                     <input type="text" name="email" value="{{ old('email') }}" required autocomplete="username"
                         placeholder="Masukkan Email kampus atau NIP Dosen"
-                        class="w-full px-4 py-3 rounded-xl bg-[#EFF6FF] border border-blue-200 focus:outline-none focus:border-blue-500 focus:bg-white text-sm text-slate-800 transition">
+                        class="w-full px-4 py-3 rounded-xl bg-[#EFF6FF] border border-blue-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-slate-800 transition">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-2">Password</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5 sm:mb-2">Password</label>
                     <div class="relative">
                         <input type="password" id="passwordInput" name="password" required autocomplete="new-password"
                             placeholder="Masukkan password"
-                            class="w-full px-4 py-3 pr-11 rounded-xl bg-[#EFF6FF] border border-blue-200 focus:outline-none focus:border-blue-500 focus:bg-white text-sm text-slate-800 transition">
+                            class="w-full px-4 py-3 pr-11 rounded-xl bg-[#EFF6FF] border border-blue-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-slate-800 transition">
 
                         <!-- Tombol Mata (Toggle Password) -->
-                        <button type="button" onclick="togglePasswordVisibility()"
-                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility()" aria-label="Tampilkan Password"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600 focus:outline-none cursor-pointer">
                             <svg id="eyeIconShow" class="w-5 h-5" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -80,7 +84,7 @@
                 </div>
 
                 <div class="flex items-center justify-between text-sm">
-                    <label class="flex items-center text-slate-600 text-xs font-medium cursor-pointer">
+                    <label class="flex items-center text-slate-600 text-xs font-medium cursor-pointer select-none">
                         <input type="checkbox" name="remember"
                             class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 mr-2">
                         Ingat Saya
@@ -88,7 +92,7 @@
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-[#2563EB] hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/30 transition duration-200 text-sm">
+                    class="w-full bg-[#2563EB] hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/30 transition duration-200 text-sm cursor-pointer">
                     Masuk
                 </button>
             </form>
@@ -106,7 +110,7 @@
             <!-- Tombol Google SSO -->
             <a href="{{ route('auth.google') }}"
                 class="w-full py-3 px-4 bg-white border border-slate-200 hover:bg-slate-50 font-bold text-xs text-slate-700 rounded-xl shadow-xs transition flex items-center justify-center space-x-2">
-                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                     <path fill="#34A853"

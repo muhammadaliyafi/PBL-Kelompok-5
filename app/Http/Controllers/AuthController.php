@@ -2,14 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showFormLogin()
+    public function showLoginForm()
     {
-        return view('auth.login');
+        return view('login');
+    }
+
+    private function redirectByHierarchy(User $user)
+    {
+        $keahlian = (string) ($user->keahlian ?? '');
+
+        // 1. Hirarki Tertinggi: Gugus TA / Admin
+        if (in_array($user->role, ['admin', 'gugus_ta'], true) || str_contains($keahlian, 'Gugus TA')) {
+            return redirect()->route('gugusta.dashboard');
+        }
+
+        // 2. Hirarki Kedua: Koorprodi
+        if (in_array($user->role, ['koorprodi', 'kaprodi'], true) || str_contains($keahlian, 'Koorprodi')) {
+            return redirect()->route('koorprodi.dashboard');
+        }
+
+        // 3. Hirarki Dosen Pembimbing
+        if (in_array($user->role, ['dosen', 'dospem'], true)) {
+            return redirect()->route('dosen.dashboard');
+        }
+
+        // 4. Mahasiswa
+        return $user->status_verifikasi !== 'approved'
+            ? redirect()->route('mahasiswa.status-verifikasi')
+            : redirect()->route('mahasiswa.dashboard');
     }
 
     public function login(Request $request)
@@ -30,17 +56,8 @@ class AuthController extends Controller
 
         if (Auth::attempt([$fieldType => $loginInput, 'password' => $request->password], $remember)) {
             $request->session()->regenerate();
-            $user = Auth::user();
 
-            // Arahkan sesuai role & status verifikasi user di database
-            return match ($user->role) {
-                'admin', 'gugus_ta'    => redirect()->route('gugusta.dashboard'),
-                'koorprodi', 'kaprodi' => redirect()->route('koorprodi.dashboard'),
-                'dosen', 'dospem'      => redirect()->route('dosen.dashboard'),
-                default                => $user->status_verifikasi !== 'approved'
-                    ? redirect()->route('mahasiswa.status-verifikasi')
-                    : redirect()->route('mahasiswa.dashboard'),
-            };
+            return $this->redirectByHierarchy(Auth::user());
         }
 
         return back()->withErrors([

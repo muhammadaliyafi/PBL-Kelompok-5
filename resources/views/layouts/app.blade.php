@@ -9,23 +9,63 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 
-<body class="bg-slate-50 font-sans antialiased min-h-screen flex text-slate-800">
+<body x-data="{ sidebarOpen: false }"
+    class="bg-slate-50 font-sans antialiased min-h-screen flex flex-col lg:flex-row text-slate-800">
 
-    <!-- SIDEBAR MAHASISWA -->
-    <aside class="w-64 bg-[#0F172A] min-h-screen text-white flex flex-col justify-between shrink-0 shadow-xl">
+    <!-- TOP NAVBAR KHUSUS HP / TABLET -->
+    <header
+        class="lg:hidden bg-[#0F172A] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+        <div class="flex items-center space-x-2.5">
+            <svg class="w-7 h-7 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+            </svg>
+            <div>
+                <span class="text-base font-extrabold tracking-wide leading-none block">SIPETA</span>
+                <span class="text-[10px] text-slate-300 leading-none">Tugas Akhir Politala</span>
+            </div>
+        </div>
+
+        <!-- Tombol Hamburger Menu -->
+        <button @click="sidebarOpen = !sidebarOpen" type="button" aria-label="Buka Menu"
+            class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- BACKDROP GELAP SAAT SIDEBAR DIBUKA DI HP -->
+    <div x-show="sidebarOpen" @click="sidebarOpen = false" x-transition.opacity
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden" style="display: none;">
+    </div>
+
+    <!-- SIDEBAR MAHASISWA (DRAWER DI HP, FIXED DI DESKTOP) -->
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+        class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0F172A] min-h-screen text-white flex flex-col justify-between shrink-0 shadow-xl transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0">
         <div>
             <!-- Header Brand -->
-            <div class="p-6 border-b border-slate-800/80 flex items-center space-x-3">
-                <div class="w-10 h-10 text-white flex items-center justify-center shrink-0">
-                    <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
-                        <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+            <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                            <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-extrabold tracking-wide text-white leading-tight">SIPETA</h1>
+                        <p class="text-xs text-slate-300 font-medium leading-none mt-0.5">Tugas Akhir Politala</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Close (X) khusus HP -->
+                <button @click="sidebarOpen = false" type="button"
+                    class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-xl font-extrabold tracking-wide text-white leading-tight">SIPETA</h1>
-                    <p class="text-xs text-slate-300 font-medium leading-none mt-0.5">Tugas Akhir Politala</p>
-                </div>
+                </button>
             </div>
 
             <!-- NAVIGASI SIDEBAR MAHASISWA -->
@@ -102,7 +142,7 @@
     </aside>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 p-8 overflow-y-auto min-h-screen">
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto min-h-screen w-full">
         @yield('content')
     </main>
 

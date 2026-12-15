@@ -45,6 +45,7 @@ class DosenController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('nip', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('keahlian', 'like', "%{$search}%");
             });
         }
@@ -67,6 +68,7 @@ class DosenController extends Controller
         $request->validate([
             'nip'      => 'required|numeric|digits_between:1,18|unique:users,nip',
             'name'     => 'required|string|max:255',
+            'email'    => 'nullable|email|max:255|unique:users,email',
             'keahlian' => 'required|in:' . implode(',', $this->daftarPeran),
         ], [
             'nip.required'       => 'NIP Dosen wajib diisi!',
@@ -74,20 +76,23 @@ class DosenController extends Controller
             'nip.digits_between' => 'NIP Dosen maksimal 18 digit angka!',
             'nip.unique'         => 'NIP sudah terdaftar di sistem!',
             'name.required'      => 'Nama Dosen wajib diisi!',
+            'email.email'        => 'Format Email Kampus tidak valid!',
+            'email.unique'       => 'Email sudah digunakan oleh akun lain!',
             'keahlian.required'  => 'Peran & Hak Akses wajib dipilih!',
             'keahlian.in'        => 'Pilihan Peran & Hak Akses tidak valid!',
         ]);
 
         $this->syncKoorprodiTunggal($request->keahlian);
 
-        $cleanName = preg_replace('/[^a-zA-Z]/', '', $request->name);
-        $emailDefault = strtolower($cleanName) . '@politala.ac.id';
+        // Fallback sementara jika email resmi belum diisi
+        $emailDefault = $request->nip . '@politala.ac.id';
+        $emailFinal = $request->filled('email') ? strtolower(trim($request->email)) : $emailDefault;
 
         User::create([
             'nip'      => $request->nip,
             'nama'     => $request->name,
             'keahlian' => $request->keahlian,
-            'email'    => $request->email ?? $emailDefault,
+            'email'    => $emailFinal,
             'role'     => 'dosen',
             'password' => bcrypt('password123'),
         ]);
@@ -101,6 +106,7 @@ class DosenController extends Controller
         $request->validate([
             'nip'      => 'required|numeric|digits_between:1,18|unique:users,nip,' . $id,
             'name'     => 'required|string|max:255',
+            'email'    => 'nullable|email|max:255|unique:users,email,' . $id,
             'keahlian' => 'required|in:' . implode(',', $this->daftarPeran),
         ], [
             'nip.required'       => 'NIP Dosen wajib diisi!',
@@ -108,6 +114,8 @@ class DosenController extends Controller
             'nip.digits_between' => 'NIP Dosen maksimal 18 digit angka!',
             'nip.unique'         => 'NIP sudah terdaftar di sistem!',
             'name.required'      => 'Nama Dosen wajib diisi!',
+            'email.email'        => 'Format Email Kampus tidak valid!',
+            'email.unique'       => 'Email sudah digunakan oleh akun lain!',
             'keahlian.required'  => 'Peran & Hak Akses wajib dipilih!',
             'keahlian.in'        => 'Pilihan Peran & Hak Akses tidak valid!',
         ]);
@@ -128,11 +136,17 @@ class DosenController extends Controller
 
         $this->syncKoorprodiTunggal($request->keahlian, (int)$id);
 
-        $dosen->update([
+        $dataUpdate = [
             'nip'      => $request->nip,
             'nama'     => $request->name,
             'keahlian' => $request->keahlian,
-        ]);
+        ];
+
+        if ($request->filled('email')) {
+            $dataUpdate['email'] = strtolower(trim($request->email));
+        }
+
+        $dosen->update($dataUpdate);
 
         return redirect()->back()->with('success', 'Data Dosen & Peran Hak Akses berhasil diperbarui!');
     }

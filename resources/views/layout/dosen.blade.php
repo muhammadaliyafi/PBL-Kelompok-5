@@ -44,6 +44,20 @@
             width: 100%;
         }
 
+        /* BACKDROP GELAP MOBILE */
+        .dosen-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(2px);
+            z-index: 95;
+        }
+
+        .dosen-sidebar-backdrop.is-open {
+            display: block;
+        }
+
         /* SIDEBAR */
         .dosen-sidebar {
             width: 245px;
@@ -59,6 +73,7 @@
             flex-shrink: 0;
             box-shadow: 3px 0 12px rgba(0, 0, 0, .08);
             z-index: 100;
+            transition: transform .25s ease;
         }
 
         /* BRAND SIPETA */
@@ -67,8 +82,15 @@
             padding: 18px 22px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .dosen-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .dosen-brand-icon {
@@ -98,6 +120,27 @@
             font-weight: 500;
             color: #cbd5e1;
             white-space: nowrap;
+        }
+
+        /* TOMBOL CLOSE SIDEBAR MOBILE */
+        .dosen-sidebar-close {
+            display: none;
+            background: rgba(255, 255, 255, .08);
+            border: none;
+            color: #cbd5e1;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 20px;
+            line-height: 1;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .dosen-sidebar-close:hover {
+            background: rgba(255, 255, 255, .16);
+            color: #fff;
         }
 
         /* MENU SIDEBAR */
@@ -177,15 +220,46 @@
             z-index: 50;
         }
 
+        .dosen-navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .dosen-hamburger-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .dosen-hamburger-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
         .dosen-navbar-title {
             font-size: 15px;
             font-weight: 600;
             color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* PROFIL DOSEN */
         .dosen-profile {
             position: relative;
+            flex-shrink: 0;
         }
 
         .dosen-profile-btn {
@@ -432,70 +506,51 @@
             color: #2563eb;
         }
 
-        /* RESPONSIVE */
+        /* RESPONSIVE DRAWER HP & TABLET */
         @media (max-width: 900px) {
             .dosen-sidebar {
-                width: 230px;
-                min-width: 230px;
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: 255px;
+                min-width: 255px;
+                height: 100vh;
+                transform: translateX(-100%);
             }
 
-            .dosen-brand {
-                padding: 18px;
-                gap: 10px;
+            .dosen-sidebar.is-open {
+                transform: translateX(0);
             }
 
-            .dosen-content {
-                padding: 20px;
+            .dosen-sidebar-close {
+                display: flex;
+            }
+
+            .dosen-hamburger-btn {
+                display: flex;
             }
 
             .dosen-navbar {
-                padding: 0 18px;
+                padding: 0 16px;
+                height: 64px;
+                min-height: 64px;
+            }
+
+            .dosen-navbar-title {
+                font-size: 13px;
+            }
+
+            .dosen-content {
+                padding: 16px;
             }
         }
 
         @media (max-width: 600px) {
-            .dosen-layout {
-                flex-direction: column;
-            }
-
-            .dosen-sidebar {
-                width: 100%;
-                min-width: 100%;
-                height: auto;
-                min-height: auto;
-                position: relative;
-            }
-
-            .dosen-brand {
-                min-height: 85px;
-                padding: 12px 20px;
-            }
-
-            .dosen-menu {
-                padding: 10px;
-            }
-
-            .dosen-sidebar-footer {
-                padding: 12px;
-            }
-
-            .dosen-navbar {
-                position: relative;
-                min-height: 65px;
-                height: auto;
-                padding: 12px;
-            }
-
             .dosen-navbar-title {
-                font-size: 11px;
+                font-size: 12px;
             }
 
             .dosen-role-label {
                 display: none;
-            }
-
-            .dosen-content {
-                padding: 15px;
             }
         }
     </style>
@@ -509,91 +564,75 @@
 
     <div class="dosen-layout">
 
-        <!-- SIDEBAR -->
+        <!-- BACKDROP GELAP SAAT SIDEBAR DIBUKA DI HP -->
+        <div id="dosenSidebarBackdrop" class="dosen-sidebar-backdrop"></div>
 
-        <aside class="dosen-sidebar">
+        <!-- SIDEBAR -->
+        <aside id="dosenSidebar" class="dosen-sidebar">
 
             <div>
 
                 <!-- LOGO SIPETA -->
-
                 <div class="dosen-brand">
+                    <div class="dosen-brand-left">
+                        <svg class="dosen-brand-icon" fill="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                            <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                        </svg>
 
-                    <svg class="dosen-brand-icon" fill="currentColor" viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg">
-
-                        <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
-                        <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
-
-                    </svg>
-
-                    <div class="dosen-brand-text">
-                        <h1>SIPETA</h1>
-                        <p>Tugas Akhir Politala</p>
+                        <div class="dosen-brand-text">
+                            <h1>SIPETA</h1>
+                            <p>Tugas Akhir Politala</p>
+                        </div>
                     </div>
 
+                    <button type="button" id="closeDosenSidebar" class="dosen-sidebar-close" aria-label="Tutup Menu">
+                        &times;
+                    </button>
                 </div>
 
 
                 <!-- MENU SIDEBAR -->
-
                 <nav class="dosen-menu">
 
                     <!-- DASHBOARD -->
-
                     <a href="{{ route('dosen.dashboard') }}"
                         class="{{ request()->routeIs('dosen.dashboard') ? 'active' : '' }}">
-
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
-
                             <path d="M3 10.5L12 3L21 10.5" />
                             <path d="M5 9.5V21H19V9.5" />
                             <path d="M9 21V14H15V21" />
-
                         </svg>
-
                         <span>Dashboard</span>
-
                     </a>
 
 
                     <!-- VERIFIKASI JUDUL -->
-
                     <a href="{{ route('dosen.validasi') }}"
                         class="{{ request()->routeIs('dosen.validasi') ? 'active' : '' }}">
-
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
-
                             <path d="M14 2H6A2 2 0 004 4V20A2 2 0 006 22H18A2 2 0 0020 20V8Z" />
                             <path d="M14 2V8H20" />
                             <path d="M8 13H16" />
                             <path d="M8 17H16" />
-
                         </svg>
-
                         <span>Verifikasi Judul</span>
-
                     </a>
 
 
                     <!-- DATA ARSIP -->
-
                     <a href="{{ route('dosen.arsip') }}"
                         class="{{ request()->routeIs('dosen.arsip*') ? 'active' : '' }}">
-
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
-
                             <path d="M4 4H20V8H4Z" />
                             <path d="M5 8V20H19V8" />
                             <path d="M9 12H15" />
-
                         </svg>
-
                         <span>Data Arsip</span>
-
                     </a>
 
                 </nav>
@@ -602,27 +641,31 @@
 
 
             <!-- FOOTER SIDEBAR -->
-
             <div class="dosen-sidebar-footer">
-
                 <p>Dosen Pembimbing POV &copy; 2026</p>
-
             </div>
 
         </aside>
 
 
         <!-- MAIN CONTENT -->
-
         <div class="dosen-main">
 
 
             <!-- NAVBAR ATAS -->
-
             <header class="dosen-navbar">
 
-                <div class="dosen-navbar-title">
-                    Sistem Informasi Proposal dan Tugas Akhir
+                <div class="dosen-navbar-left">
+                    <button type="button" id="openDosenSidebar" class="dosen-hamburger-btn" aria-label="Buka Menu">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <div class="dosen-navbar-title">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </div>
                 </div>
 
                 @php
@@ -642,7 +685,6 @@
                 @endphp
 
                 <!-- PROFIL DOSEN -->
-
                 <div class="dosen-profile">
 
                     <button type="button" id="profileBtn" class="dosen-profile-btn">
@@ -659,53 +701,35 @@
 
 
                     <!-- DROPDOWN -->
-
                     <div id="profileDropdown" class="dosen-dropdown is-hidden">
 
                         <div class="dosen-dropdown-header">
-
                             <strong>{{ $namaDosen }}</strong>
                             <small>{{ $emailDosen }}</small>
-
                         </div>
 
 
                         <!-- GANTI ROLE -->
-
                         <button type="button" id="btnGantiRole" class="dosen-dropdown-item">
-
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
                                 <path d="M8 7H20M20 7L16 3M20 7L16 11" />
                                 <path d="M16 17H4M4 17L8 13M4 17L8 21" />
-
                             </svg>
-
                             Ganti Role
-
                         </button>
 
 
                         <!-- KELUAR SISTEM -->
-
                         <form action="/logout" method="POST">
-
                             @csrf
-
                             <button type="submit" class="dosen-dropdown-item danger">
-
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
                                     <path d="M9 21H5A2 2 0 013 19V5A2 2 0 015 3H9" />
                                     <path d="M16 17L21 12L16 7" />
                                     <path d="M21 12H9" />
-
                                 </svg>
-
                                 Keluar Sistem
-
                             </button>
-
                         </form>
 
                     </div>
@@ -716,11 +740,8 @@
 
 
             <!-- KONTEN HALAMAN -->
-
             <main class="dosen-content">
-
                 @yield('content')
-
             </main>
 
         </div>
@@ -729,7 +750,6 @@
 
 
     <!-- MODAL GANTI ROLE -->
-
     <div id="modalRole" class="dosen-modal is-hidden">
 
         <div id="modalOverlay" class="dosen-modal-overlay"></div>
@@ -737,15 +757,10 @@
         <div class="dosen-modal-card">
 
             <div class="dosen-modal-header">
-
                 <h3>Pilih Hak Akses</h3>
-
                 <button type="button" id="closeModalRole" class="dosen-modal-close">
-
                     &times;
-
                 </button>
-
             </div>
 
 
@@ -754,83 +769,45 @@
                 @if ($punyaGugusTA)
                     <!-- ADMIN GUGUS TA -->
                     <a href="{{ url('/gugus-ta/dashboard') }}" class="dosen-role-item">
-
                         <div class="dosen-role-info">
-
                             <div class="dosen-role-avatar">AG</div>
-
                             <div>
-
-                                <div class="dosen-role-name">
-                                    Admin Gugus TA
-                                </div>
-
-                                <div class="dosen-role-desc">
-                                    Pusat Kendali Sistem
-                                </div>
-
+                                <div class="dosen-role-name">Admin Gugus TA</div>
+                                <div class="dosen-role-desc">Pusat Kendali Sistem</div>
                             </div>
-
                         </div>
-
                     </a>
                 @endif
 
 
                 <!-- DOSEN PEMBIMBING (Semua Dosen Punya) -->
                 <div class="dosen-role-item current">
-
                     <div class="dosen-role-info">
-
                         <div class="dosen-role-avatar">DP</div>
-
                         <div>
-
-                            <div class="dosen-role-name">
-                                Dosen Pembimbing
-                            </div>
-
-                            <div class="dosen-role-desc">
-                                Sedang Aktif
-                            </div>
-
+                            <div class="dosen-role-name">Dosen Pembimbing</div>
+                            <div class="dosen-role-desc">Sedang Aktif</div>
                         </div>
-
                     </div>
 
                     <svg width="22" height="22" fill="none" stroke="#2563eb" viewBox="0 0 24 24"
                         stroke-width="2">
-
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-
                     </svg>
-
                 </div>
 
 
                 @if ($punyaKoorprodi)
                     <!-- KOORDINATOR PRODI -->
                     <a href="{{ url('/koorprodi/dashboard') }}" class="dosen-role-item">
-
                         <div class="dosen-role-info">
-
                             <div class="dosen-role-avatar">KP</div>
-
                             <div>
-
-                                <div class="dosen-role-name">
-                                    Koordinator Prodi
-                                </div>
-
-                                <div class="dosen-role-desc">
-                                    Akses Penuh Akademik
-                                </div>
-
+                                <div class="dosen-role-name">Koordinator Prodi</div>
+                                <div class="dosen-role-desc">Akses Penuh Akademik</div>
                             </div>
-
                         </div>
-
                     </a>
                 @endif
 
@@ -842,97 +819,81 @@
 
 
     <!-- JAVASCRIPT -->
-
     <script>
-        // DROPDOWN PROFIL
+        // DRAWER SIDEBAR MOBILE
+        const dosenSidebar = document.getElementById('dosenSidebar');
+        const dosenSidebarBackdrop = document.getElementById('dosenSidebarBackdrop');
+        const openDosenSidebar = document.getElementById('openDosenSidebar');
+        const closeDosenSidebar = document.getElementById('closeDosenSidebar');
 
+        function bukaSidebarDosen() {
+            if (dosenSidebar) dosenSidebar.classList.add('is-open');
+            if (dosenSidebarBackdrop) dosenSidebarBackdrop.classList.add('is-open');
+        }
+
+        function tutupSidebarDosen() {
+            if (dosenSidebar) dosenSidebar.classList.remove('is-open');
+            if (dosenSidebarBackdrop) dosenSidebarBackdrop.classList.remove('is-open');
+        }
+
+        if (openDosenSidebar) openDosenSidebar.addEventListener('click', bukaSidebarDosen);
+        if (closeDosenSidebar) closeDosenSidebar.addEventListener('click', tutupSidebarDosen);
+        if (dosenSidebarBackdrop) dosenSidebarBackdrop.addEventListener('click', tutupSidebarDosen);
+
+        // DROPDOWN PROFIL
         const profileBtn = document.getElementById('profileBtn');
         const profileDropdown = document.getElementById('profileDropdown');
 
         if (profileBtn && profileDropdown) {
-
             profileBtn.addEventListener('click', function(event) {
-
                 event.stopPropagation();
-
                 profileDropdown.classList.toggle('is-hidden');
-
             });
-
         }
 
-
         // TUTUP DROPDOWN KETIKA KLIK DI LUAR
-
         document.addEventListener('click', function(event) {
-
             if (
                 profileDropdown &&
                 profileBtn &&
                 !profileDropdown.contains(event.target) &&
                 !profileBtn.contains(event.target)
             ) {
-
                 profileDropdown.classList.add('is-hidden');
-
             }
-
         });
 
-
         // MODAL GANTI ROLE
-
         const btnGantiRole = document.getElementById('btnGantiRole');
         const modalRole = document.getElementById('modalRole');
         const closeModalRole = document.getElementById('closeModalRole');
         const modalOverlay = document.getElementById('modalOverlay');
 
         if (btnGantiRole && modalRole) {
-
             btnGantiRole.addEventListener('click', function() {
-
                 profileDropdown.classList.add('is-hidden');
-
                 modalRole.classList.remove('is-hidden');
-
             });
-
         }
 
-
-        // TUTUP MODAL
-
         function tutupModalRole() {
-
             if (modalRole) {
                 modalRole.classList.add('is-hidden');
             }
-
         }
 
-        if (closeModalRole) {
-            closeModalRole.addEventListener('click', tutupModalRole);
-        }
-
-        if (modalOverlay) {
-            modalOverlay.addEventListener('click', tutupModalRole);
-        }
-
+        if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
+        if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
 
         // TUTUP DENGAN ESCAPE
-
         document.addEventListener('keydown', function(event) {
-
             if (event.key === 'Escape') {
-
                 tutupModalRole();
-
+                tutupSidebarDosen();
                 if (profileDropdown) {
                     profileDropdown.classList.add('is-hidden');
                 }
-
             }
-
         });
     </script>
 

@@ -29,115 +29,34 @@
 
     <div class="flex h-screen overflow-hidden">
 
-        <!-- SIDEBAR -->
-        <aside
-            class="w-64 bg-[#0b132b] text-white flex flex-col justify-between hidden md:flex p-4 border-r border-slate-800/50">
-            <div>
-                <div class="flex items-center gap-3 px-3 py-4 mb-4">
-                    <div class="text-white">
-                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-black tracking-wide text-white leading-none">SIPETA</h1>
-                        <p class="text-xs text-slate-400 mt-1 font-medium">Tugas Akhir Politala</p>
-                    </div>
-                </div>
-
-                <nav class="space-y-1.5">
-                    <a href="{{ route('gugusta.dashboard') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-
-                    <a href="{{ route('gugusta.verifikasi') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Verifikasi Proposal</span>
-                    </a>
-
-                    <a href="{{ route('topik.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all">
-                        <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Kelola Bank Topik</span>
-                    </a>
-
-                    <a href="{{ route('gugus.ahp.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        <span>Bobot Kriteria (AHP)</span>
-                    </a>
-
-                    <a href="{{ url('/gugus-ta/mahasiswa') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>Data Mahasiswa</span>
-                    </a>
-
-                    <a href="{{ url('/gugus-ta/dosen') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <span>Data Dosen</span>
-                    </a>
-
-                    <a href="/gugus-ta/ploting"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Ploting Dospem</span>
-                    </a>
-
-                    <a href="{{ route('arsip.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                        </svg>
-                        <span>Arsip Judul</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="p-3 text-xs text-slate-400 border-t border-slate-800/60 text-center font-mono">
-                Gugus TA POV &copy; 2026
-            </div>
-        </aside>
+        @include('gugusta.partials.sidebar')
 
         <!-- MAIN CONTENT CONTAINER -->
         <div class="flex-1 flex flex-col overflow-y-auto">
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-8 sticky top-0 z-10">
-                <h1 class="text-sm font-medium text-slate-600">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Tombol Hamburger khusus HP -->
+                    <button type="button" id="openGugusSidebar" aria-label="Buka Menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                <div class="relative">
+                    <h1 class="text-xs sm:text-sm font-medium text-slate-600 truncate">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </h1>
+                </div>
+
+                <div class="relative shrink-0">
                     <button id="profileBtn"
                         class="flex items-center gap-3 focus:outline-none hover:bg-slate-50 p-1.5 rounded-lg transition-colors cursor-pointer">
                         <span
-                            class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">{{ $namaUser }}</span>
+                            class="hidden sm:inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">{{ $namaUser }}</span>
                         <div
                             class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-xs tracking-wider shadow-sm">
                             {{ $inisial }}
@@ -177,13 +96,13 @@
             </header>
 
             <!-- PAGE CONTENT -->
-            <main class="p-8 max-w-7xl w-full mx-auto space-y-6">
+            <main class="p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
                 <!-- Banner Header -->
                 <div
                     class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <h1 class="text-base font-bold">Kelola Master Bank Topik</h1>
                             <span
                                 class="px-2.5 py-0.5 text-[10px] font-bold bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded-lg">
@@ -196,7 +115,7 @@
                         </p>
                     </div>
                     <div
-                        class="text-xs font-semibold text-slate-300 bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-700">
+                        class="text-xs font-semibold text-slate-300 bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-700 self-start sm:self-auto shrink-0">
                         Total Aktif: <span
                             class="text-white font-bold">{{ $topiks->where('status', 'Aktif')->count() }}</span> /
                         {{ $topiks->count() }} Topik
@@ -207,8 +126,7 @@
                     <div
                         class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center justify-between">
                         <span>{{ session('success') }}</span>
-                        <button onclick="this.parentElement.remove()"
-                            class="font-bold cursor-pointer">&times;</button>
+                        <button onclick="this.parentElement.remove()" class="font-bold cursor-pointer">&times;</button>
                     </div>
                 @endif
 
@@ -216,8 +134,7 @@
                     <div
                         class="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-xl flex items-center justify-between">
                         <span>{{ session('error') }}</span>
-                        <button onclick="this.parentElement.remove()"
-                            class="font-bold cursor-pointer">&times;</button>
+                        <button onclick="this.parentElement.remove()" class="font-bold cursor-pointer">&times;</button>
                     </div>
                 @endif
 

@@ -9,6 +9,21 @@
         $namaDospem = $ploting->nama_dospem ?? 'Belum Ditentukan';
         $nipDospem = $ploting->nip_dospem ?? '-';
 
+        // Sinkronisasi Status Validasi (Dospem & Gugus TA)
+        $statusRaw = $pengajuanJudul->status ?? 'Menunggu Dospem';
+        $status = strtolower($statusRaw);
+
+        $isApprovedGugus = in_array($status, ['disetujui', 'disetujui gugus ta', 'acc final', 'disahkan']);
+        $isRejectedGugus = in_array($status, ['ditolak gugus ta', 'ditolak']);
+        $isWaitingGugus = in_array($status, ['disetujui dospem', 'menunggu verifikasi gugus ta']);
+
+        $isApprovedDospem = $isApprovedGugus || $isRejectedGugus || $isWaitingGugus || str_contains($status, 'acc');
+        $isRevisionDospem = str_contains($status, 'revisi');
+        $isRejectedDospem = str_contains($status, 'tolak dospem');
+
+        // Kunci edit jika sudah disahkan final oleh Gugus TA
+        $judulTerkunci = $isApprovedGugus;
+
         // Tag existing saat mode edit
         $existingTags = [];
         if (!empty($pengajuanJudul->integrasi_sistem)) {
@@ -170,9 +185,9 @@
             </div>
         @endif
 
-        @if ($pengajuanJudul && !($isEdit ?? false))
+        @if ($pengajuanJudul && (!($isEdit ?? false) || $judulTerkunci))
             <!-- ================================================================= -->
-            <!-- MODE RINGKASAN (SUDAH MENGAJUKAN) - MODERN LAYOUT                 -->
+            <!-- MODE RINGKASAN (SUDAH MENGAJUKAN) - DINAMIS SESUAI STATUS          -->
             <!-- ================================================================= -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -182,23 +197,66 @@
                     <!-- Top Bar Status & Tombol Aksi -->
                     <div
                         class="px-6 md:px-8 py-5 bg-slate-50/80 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
-                        <div class="inline-flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                            <span class="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider">
-                                Dokumen Judul Terdaftar
-                            </span>
-                        </div>
+                        @if ($isApprovedGugus)
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">
+                                    Judul Disahkan Final Gugus TA
+                                </span>
+                            </div>
+                        @elseif ($isRejectedGugus || $isRejectedDospem)
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span class="text-[11px] font-extrabold text-rose-700 uppercase tracking-wider">
+                                    Judul Ditolak • Perlu Pengajuan Ulang
+                                </span>
+                            </div>
+                        @elseif ($isRevisionDospem)
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span class="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider">
+                                    Perlu Revisi Dosen Pembimbing
+                                </span>
+                            </div>
+                        @elseif ($isWaitingGugus)
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                                <span class="text-[11px] font-extrabold text-indigo-700 uppercase tracking-wider">
+                                    ACC Dospem • Menunggu Pengesahan Gugus TA
+                                </span>
+                            </div>
+                        @else
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                                <span class="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider">
+                                    Dokumen Judul Terdaftar
+                                </span>
+                            </div>
+                        @endif
 
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <a href="{{ route('mahasiswa.pengajuan-judul', ['edit' => 1]) }}"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-bold rounded-xl transition whitespace-nowrap shadow-2xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                                Edit / Revisi
-                            </a>
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            @if (!$judulTerkunci)
+                                <a href="{{ route('mahasiswa.pengajuan-judul', ['edit' => 1]) }}"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-bold rounded-xl transition whitespace-nowrap shadow-2xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    Edit / Revisi
+                                </a>
+                            @else
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl whitespace-nowrap">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    Judul Terkunci
+                                </span>
+                            @endif
+
                             <a href="{{ route('mahasiswa.status-validasi') }}"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-sm shadow-blue-600/20">
                                 <span>Status Validasi</span>
@@ -298,7 +356,7 @@
                     </div>
                 </div>
 
-                <!-- SIDEBAR ALUR VALIDASI (4 COL) -->
+                <!-- SIDEBAR ALUR VALIDASI DINAMIS (4 COL) -->
                 <div class="lg:col-span-4 space-y-4">
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
                         <div>
@@ -308,6 +366,7 @@
 
                         <div
                             class="space-y-4 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
+                            <!-- STEP 1: PENGAJUAN TERKIRIM -->
                             <div class="relative flex items-start gap-3.5">
                                 <div
                                     class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 shadow-xs">
@@ -320,28 +379,94 @@
                                 </div>
                             </div>
 
+                            <!-- STEP 2: VALIDASI DOSEN PEMBIMBING -->
                             <div class="relative flex items-start gap-3.5">
-                                <div
-                                    class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-blue-50">
-                                    2
-                                </div>
-                                <div>
-                                    <p class="text-xs font-bold text-slate-800">2. Validasi Dosen Pembimbing</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Pemeriksaan kelayakan studi kasus &
-                                        metode.</p>
-                                </div>
+                                @if ($isApprovedDospem)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 shadow-xs">
+                                        ✓
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">2. Validasi Dosen Pembimbing</p>
+                                        <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Disetujui oleh Dosen
+                                            Pembimbing.</p>
+                                    </div>
+                                @elseif ($isRevisionDospem)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-amber-50">
+                                        !
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-amber-800">2. Validasi Dosen Pembimbing</p>
+                                        <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Perlu revisi sesuai
+                                            catatan Dospem.</p>
+                                    </div>
+                                @elseif ($isRejectedDospem)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-rose-50">
+                                        ✕
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-rose-800">2. Validasi Dosen Pembimbing</p>
+                                        <p class="text-[11px] text-rose-600 font-semibold mt-0.5">Ditolak oleh Dosen
+                                            Pembimbing.</p>
+                                    </div>
+                                @else
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-blue-50">
+                                        2
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">2. Validasi Dosen Pembimbing</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">Pemeriksaan kelayakan studi kasus &
+                                            metode.</p>
+                                    </div>
+                                @endif
                             </div>
 
+                            <!-- STEP 3: PENGESAHAN GUGUS TA -->
                             <div class="relative flex items-start gap-3.5">
-                                <div
-                                    class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 z-10">
-                                    3
-                                </div>
-                                <div>
-                                    <p class="text-xs font-bold text-slate-500">3. Pengesahan Gugus TA</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Cek kemiripan arsip & pencatatan judul
-                                        final.</p>
-                                </div>
+                                @if ($isApprovedGugus)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 shadow-xs">
+                                        ✓
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">3. Pengesahan Gugus TA</p>
+                                        <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Judul lolos cek arsip
+                                            & resmi disahkan.</p>
+                                    </div>
+                                @elseif ($isRejectedGugus)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-rose-50">
+                                        ✕
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-rose-800">3. Pengesahan Gugus TA</p>
+                                        <p class="text-[11px] text-rose-600 font-semibold mt-0.5">Ditolak Gugus TA. Cek
+                                            catatan revisi.</p>
+                                    </div>
+                                @elseif ($isWaitingGugus)
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 ring-4 ring-blue-50">
+                                        3
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">3. Pengesahan Gugus TA</p>
+                                        <p class="text-[11px] text-blue-600 font-semibold mt-0.5">Sedang diverifikasi
+                                            kemiripan arsip.</p>
+                                    </div>
+                                @else
+                                    <div
+                                        class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 z-10">
+                                        3
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-500">3. Pengesahan Gugus TA</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">Cek kemiripan arsip & pencatatan judul
+                                            final.</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
 

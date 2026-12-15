@@ -12,135 +12,57 @@
 
     <div class="flex h-screen overflow-hidden">
 
-        <!-- SIDEBAR -->
-        <aside
-            class="w-64 bg-[#0b132b] text-white flex flex-col justify-between hidden md:flex p-4 border-r border-slate-800/50">
-            <div>
-                <!-- Logo & Brand -->
-                <div class="flex items-center gap-3 px-3 py-4 mb-4">
-                    <div class="text-white">
-                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-black tracking-wide text-white leading-none">SIPETA</h1>
-                        <p class="text-xs text-slate-400 mt-1 font-medium">Tugas Akhir Politala</p>
-                    </div>
-                </div>
-
-                <!-- Navigation Menu -->
-                <nav class="space-y-1.5">
-                    <a href="{{ route('gugusta.dashboard') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-
-                    <a href="{{ route('gugusta.verifikasi') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Verifikasi Proposal</span>
-                    </a>
-
-                    <a href="{{ route('topik.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Kelola Bank Topik</span>
-                    </a>
-
-
-                    <!-- Bobot Kriteria (AHP) -->
-                    <a href="{{ route('gugus.ahp.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        <span>Bobot Kriteria (AHP)</span>
-                    </a>
-
-                    <!-- Data Mahasiswa (Active) -->
-                    <a href="{{ url('/gugus-ta/mahasiswa') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all">
-                        <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>Data Mahasiswa</span>
-                    </a>
-
-                    <a href="{{ url('/gugus-ta/dosen') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <span>Data Dosen</span>
-                    </a>
-
-                    <a href="/gugus-ta/ploting"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Ploting Dospem</span>
-                    </a>
-
-                    <a href="{{ route('arsip.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                        </svg>
-                        <span>Arsip Judul</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="p-3 text-xs text-slate-400 border-t border-slate-800/60 text-center font-mono">
-                Gugus TA POV &copy; 2026
-            </div>
-        </aside>
+        @include('gugusta.partials.sidebar')
 
         <!-- MAIN CONTENT CONTAINER -->
         <div class="flex-1 flex flex-col overflow-y-auto">
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-8 sticky top-0 z-10 shrink-0">
-                <h1 class="text-sm font-medium text-slate-600">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Tombol Hamburger khusus HP -->
+                    <button type="button" id="openGugusSidebar" aria-label="Buka Menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                <div class="relative">
+                    <h1 class="text-xs sm:text-sm font-medium text-slate-600 truncate">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </h1>
+                </div>
+
+                @php
+                    $namaUser = Auth::user()->nama ?? (Auth::user()->name ?? 'Admin Gugus TA');
+                    $emailUser = Auth::user()->email ?? 'admin@politala.ac.id';
+                    $inisialUser = strtoupper(substr($namaUser, 0, 2));
+                @endphp
+
+                <div class="relative shrink-0">
                     <button id="profileBtn"
                         class="flex items-center gap-3 focus:outline-none hover:bg-slate-50 p-1.5 rounded-lg transition-colors cursor-pointer">
                         <span
-                            class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">Admin
-                            Gugus TA</span>
+                            class="hidden sm:inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                            {{ $namaUser }}
+                        </span>
                         <div
                             class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-xs tracking-wider shadow-sm">
-                            AG</div>
+                            {{ $inisialUser }}
+                        </div>
                     </button>
 
                     <div id="profileDropdown"
                         class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl border border-slate-200/80 shadow-lg py-1.5 z-50">
                         <div class="px-4 py-2.5 border-b border-slate-100">
-                            <p class="text-xs font-semibold text-slate-800">Admin Gugus TA</p>
-                            <p class="text-[10px] text-slate-500">admin@politala.ac.id</p>
+                            <p class="text-xs font-semibold text-slate-800 truncate">{{ $namaUser }}</p>
+                            <p class="text-[10px] text-slate-500 truncate">{{ $emailUser }}</p>
                         </div>
 
                         <button type="button" id="btnGantiRole"
-                            class="w-full text-left px-4 py-2 text-xs text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center gap-2 mt-1">
+                            class="w-full text-left px-4 py-2 text-xs text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center gap-2 mt-1 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
@@ -151,7 +73,7 @@
                         <form action="/logout" method="POST" class="block w-full">
                             @csrf
                             <button type="submit"
-                                class="w-full text-left px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors flex items-center gap-2">
+                                class="w-full text-left px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors flex items-center gap-2 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
@@ -165,7 +87,7 @@
             </header>
 
             <!-- PAGE CONTENT -->
-            <main class="p-8 max-w-7xl w-full mx-auto space-y-6">
+            <main class="p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
                 <!-- NOTIFIKASI -->
                 @if ($errors->any())
@@ -210,15 +132,13 @@
                     </div>
                 @endif
 
-                <!-- BANNER HEADER -->
-
                 <!-- KOTAK ANTREAN VERIFIKASI MAHASISWA BARU (LAPISAN 2) -->
                 @if (isset($mahasiswaPending) && $mahasiswaPending->count() > 0)
-                    <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-5 shadow-xs space-y-4">
+                    <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
+                            <div class="flex items-start sm:items-center gap-2.5">
                                 <span
-                                    class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                                    class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0 mt-0.5 sm:mt-0">
                                     {{ $mahasiswaPending->count() }}
                                 </span>
                                 <div>
@@ -236,7 +156,7 @@
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr
-                                        class="bg-amber-100/60 text-amber-900 text-[11px] font-bold uppercase tracking-wider border-b border-amber-200">
+                                        class="bg-amber-100/60 text-amber-900 text-[11px] font-bold uppercase tracking-wider border-b border-amber-200 whitespace-nowrap">
                                         <th class="py-2.5 px-4">Mahasiswa</th>
                                         <th class="py-2.5 px-4">NIM</th>
                                         <th class="py-2.5 px-4">Est. Angkatan</th>
@@ -252,7 +172,7 @@
                                                     ? '20' . substr($pending->nim, 0, 2)
                                                     : '-';
                                         @endphp
-                                        <tr class="hover:bg-amber-50/40">
+                                        <tr class="hover:bg-amber-50/40 whitespace-nowrap">
                                             <td class="py-3 px-4">
                                                 <div class="font-bold text-slate-900">{{ $pending->nama }}</div>
                                                 <div class="text-[11px] text-slate-500">{{ $pending->email }}</div>
@@ -308,10 +228,11 @@
                     </div>
                 @endif
 
+                <!-- BANNER HEADER -->
                 <div
                     class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <div class="flex items-center gap-2.5 mb-1">
+                        <div class="flex flex-wrap items-center gap-2.5 mb-1">
                             <h3 class="text-base font-bold">Kelola Data Mahasiswa</h3>
                             <span
                                 class="px-2.5 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700">
@@ -323,12 +244,12 @@
                     </div>
 
                     <!-- Global Actions: Import CSV & Bersihkan Semua -->
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
                         <form action="/gugus-ta/mahasiswa/import" method="POST" enctype="multipart/form-data"
-                            class="flex items-center gap-2 bg-slate-800/90 p-1.5 border border-slate-700 rounded-xl">
+                            class="flex items-center justify-between sm:justify-start gap-2 bg-slate-800/90 p-1.5 border border-slate-700 rounded-xl w-full sm:w-auto">
                             @csrf
                             <input type="file" name="file_excel" accept=".csv" required
-                                class="text-[11px] text-slate-300 max-w-[185px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer">
+                                class="text-[11px] text-slate-300 min-w-0 flex-1 sm:max-w-[185px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer">
                             <button type="submit"
                                 class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,12 +260,12 @@
                             </button>
                         </form>
 
-                        <form action="/gugus-ta/mahasiswa-delete-all" method="POST"
+                        <form action="/gugus-ta/mahasiswa-delete-all" method="POST" class="w-full sm:w-auto"
                             onsubmit="return confirm('Yakin ingin menghapus SELURUH data mahasiswa?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                class="px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-600 border border-rose-800/70 hover:border-rose-600 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                                class="w-full sm:w-auto justify-center px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-600 border border-rose-800/70 hover:border-rose-600 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -488,7 +409,7 @@
                             </div>
 
                             <form action="/gugus-ta/mahasiswa" method="GET"
-                                class="flex flex-wrap items-center gap-2">
+                                class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                                 <select name="angkatan" onchange="this.form.submit()"
                                     class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-blue-600 cursor-pointer">
                                     <option value="">Semua Angkatan</option>
@@ -500,7 +421,7 @@
                                     @endforeach
                                 </select>
 
-                                <div class="relative">
+                                <div class="relative flex-1 sm:flex-initial">
                                     <span
                                         class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-slate-400">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
@@ -511,17 +432,17 @@
                                     </span>
                                     <input type="text" name="search" value="{{ request('search') }}"
                                         placeholder="Cari NIM / Nama..."
-                                        class="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600 w-36 sm:w-44 placeholder:text-slate-400">
+                                        class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600 sm:w-44 placeholder:text-slate-400">
                                 </div>
 
                                 <button type="submit"
-                                    class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+                                    class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors cursor-pointer shrink-0">
                                     Cari
                                 </button>
 
                                 @if (request('search') || request('angkatan') || request('status_aktif') || request('veteran'))
                                     <a href="/gugus-ta/mahasiswa"
-                                        class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition-colors">
+                                        class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition-colors shrink-0">
                                         Reset
                                     </a>
                                 @endif
@@ -535,14 +456,14 @@
 
                             <!-- Toolbar Aksi Terpilih -->
                             <div
-                                class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                                class="px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 text-xs text-slate-500">
                                     <span id="selectedCount"
                                         class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-800">0</span>
                                     <span>mahasiswa dipilih</span>
                                 </div>
                                 <button type="submit" id="btnBulkDelete" disabled
-                                    class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 rounded-lg hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer">
+                                    class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 rounded-lg hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -557,7 +478,7 @@
                                 <table class="w-full text-left border-collapse">
                                     <thead>
                                         <tr
-                                            class="bg-slate-50/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                            class="bg-slate-50/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 whitespace-nowrap">
                                             <th class="py-3 px-4 w-10 text-center">
                                                 <input type="checkbox" id="selectAll"
                                                     class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
@@ -571,7 +492,7 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 text-xs text-slate-600">
                                         @forelse($mahasiswa as $index => $mhs)
-                                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                            <tr class="hover:bg-slate-50/70 transition-colors whitespace-nowrap">
                                                 <td class="py-3.5 px-4 text-center">
                                                     <input type="checkbox" name="ids[]"
                                                         value="{{ $mhs->id }}"
@@ -739,7 +660,6 @@
         </div>
     </div>
 
-
     <!-- MODAL TOLAK VERIFIKASI MAHASISWA -->
     <div id="tolakVerifikasiModal"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
@@ -781,8 +701,6 @@
     </div>
 
     <x-modal-role aktif="gugus_ta" />
-
-
 
     <!-- SCRIPT INTERAKTIF -->
     <script>

@@ -12,112 +12,28 @@
 
     <div class="flex h-screen overflow-hidden">
 
-        <!-- SIDEBAR -->
-        <aside
-            class="w-64 bg-[#0b132b] text-white flex flex-col justify-between hidden md:flex p-4 border-r border-slate-800/50">
-            <div>
-                <!-- Logo & Brand -->
-                <div class="flex items-center gap-3 px-3 py-4 mb-4">
-                    <div class="text-white">
-                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-black tracking-wide text-white leading-none">SIPETA</h1>
-                        <p class="text-xs text-slate-400 mt-1 font-medium">Tugas Akhir Politala</p>
-                    </div>
-                </div>
-
-                <!-- Navigation Menu -->
-                <nav class="space-y-1.5">
-                    <a href="{{ route('gugusta.dashboard') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-
-                    <a href="{{ route('gugusta.verifikasi') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Verifikasi Proposal</span>
-                    </a>
-
-                    <a href="{{ route('topik.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Kelola Bank Topik</span>
-                    </a>
-
-                    <!-- BOBOT KRITERIA (AHP) -->
-                    <a href="{{ route('gugus.ahp.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all">
-                        <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        <span>Bobot Kriteria (AHP)</span>
-                    </a>
-
-                    <a href="{{ url('/gugus-ta/mahasiswa') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>Data Mahasiswa</span>
-                    </a>
-
-                    <a href="{{ url('/gugus-ta/dosen') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <span>Data Dosen</span>
-                    </a>
-
-                    <a href="/gugus-ta/ploting"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Ploting Dospem</span>
-                    </a>
-
-                    <a href="{{ route('arsip.index') }}"
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-2xl text-slate-200 hover:bg-slate-800/60 transition-all">
-                        <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                        </svg>
-                        <span>Arsip Judul</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="p-3 text-xs text-slate-400 border-t border-slate-800/60 text-center font-mono">
-                Gugus TA POV &copy; 2026
-            </div>
-        </aside>
+        @include('gugusta.partials.sidebar')
 
         <!-- MAIN CONTENT -->
         <div class="flex-1 flex flex-col overflow-y-auto">
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-8 sticky top-0 z-30 shrink-0">
-                <h1 class="text-sm font-medium text-slate-600">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 shrink-0 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Tombol Hamburger khusus HP -->
+                    <button type="button" id="openGugusSidebar" aria-label="Buka Menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <h1 class="text-xs sm:text-sm font-medium text-slate-600 truncate">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </h1>
+                </div>
 
                 @php
                     $namaUser = Auth::user()->nama ?? (Auth::user()->name ?? 'Admin Gugus TA');
@@ -126,11 +42,11 @@
                 @endphp
 
                 <!-- User Profile & Dropdown Container -->
-                <div class="relative">
+                <div class="relative shrink-0">
                     <button id="profileBtn"
                         class="flex items-center gap-3 focus:outline-none hover:bg-slate-50 p-1.5 rounded-lg transition-colors cursor-pointer">
                         <span
-                            class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                            class="hidden sm:inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
                             {{ $namaUser }}
                         </span>
                         <div
@@ -173,15 +89,14 @@
             </header>
 
             <!-- PAGE CONTENT -->
-            <main class="p-8 max-w-7xl w-full mx-auto space-y-6">
+            <main class="p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
                 @if (session('success'))
                     <div
                         class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-xs">
                         <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                         <span>{{ session('success') }}</span>
                     </div>
@@ -203,7 +118,7 @@
                 <div
                     class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <div class="flex items-center gap-2.5 mb-1">
+                        <div class="flex flex-wrap items-center gap-2.5 mb-1">
                             <h3 class="text-base font-bold">Pengaturan Bobot Kriteria SPK (Metode AHP)</h3>
                             <span
                                 class="px-2.5 py-0.5 bg-blue-500/20 text-blue-300 rounded-lg text-[10px] font-semibold border border-blue-400/30">
@@ -222,7 +137,7 @@
                 </div>
 
                 <!-- 1. MATRIKS PERBANDINGAN BERPASANGAN -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative z-20">
+                <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm relative z-20">
                     <div
                         class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-4 mb-5 gap-3">
                         <div>
@@ -241,53 +156,64 @@
                         <!-- Matriks 3x3 -->
                         <div class="lg:col-span-8">
                             <table class="w-full text-xs text-left border border-slate-200 rounded-xl shadow-xs">
-                                <thead class="bg-[#0F172A] text-white text-[11px] uppercase tracking-wider">
+                                <thead
+                                    class="bg-[#0F172A] text-white text-[10px] sm:text-[11px] uppercase tracking-wider">
                                     <tr>
-                                        <th class="px-4 py-3 w-1/4 rounded-tl-xl">Kriteria</th>
-                                        <th class="px-4 py-3 text-center w-1/4">C1: Minat</th>
-                                        <th class="px-4 py-3 text-center w-1/4">C2: Nilai Prasyarat</th>
-                                        <th class="px-4 py-3 text-center w-1/4 rounded-tr-xl">C3: Estimasi Biaya</th>
+                                        <th class="px-2.5 sm:px-4 py-3 w-1/4 rounded-tl-xl">Kriteria</th>
+                                        <th class="px-1.5 sm:px-4 py-3 text-center w-1/4">C1: Minat</th>
+                                        <th class="px-1.5 sm:px-4 py-3 text-center w-1/4">C2: Nilai</th>
+                                        <th class="px-1.5 sm:px-4 py-3 text-center w-1/4 rounded-tr-xl">C3: Biaya</th>
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white divide-y divide-slate-200">
                                     <tr>
-                                        <td class="px-4 py-3.5 font-bold text-slate-800 bg-slate-50">C1: Minat</td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="1_1"
+                                        <td class="px-2.5 sm:px-4 py-3.5 font-bold text-slate-800 bg-slate-50">C1: Minat
+                                        </td>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="1_1"
                                                 data-locked="1"></div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-blue-50/40">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="1_2"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-blue-50/40">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="1_2">
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-blue-50/40">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="1_3"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-blue-50/40">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="1_3">
+                                            </div>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-4 py-3.5 font-bold text-slate-800 bg-slate-50">C2: Nilai
+                                        <td class="px-2.5 sm:px-4 py-3.5 font-bold text-slate-800 bg-slate-50">C2:
+                                            Nilai
                                             Prasyarat</td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="2_1"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="2_1">
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="2_2"
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="2_2"
                                                 data-locked="1"></div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-blue-50/40">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="2_3"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-blue-50/40">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="2_3">
+                                            </div>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-4 py-3.5 font-bold text-slate-800 bg-slate-50 rounded-bl-xl">C3:
+                                        <td
+                                            class="px-2.5 sm:px-4 py-3.5 font-bold text-slate-800 bg-slate-50 rounded-bl-xl">
+                                            C3:
                                             Estimasi Biaya</td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="3_1"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="3_1">
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="3_2"></div>
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="3_2">
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-3 text-center bg-slate-50/50 rounded-br-xl">
-                                            <div class="custom-dd relative inline-block w-24" data-cell="3_3"
+                                        <td class="px-1.5 sm:px-4 py-3 text-center bg-slate-50/50 rounded-br-xl">
+                                            <div class="custom-dd relative inline-block w-16 sm:w-24" data-cell="3_3"
                                                 data-locked="1"></div>
                                         </td>
                                     </tr>
@@ -362,8 +288,7 @@
                             &lambda;max: - | CI: - | RI (n=3): 0.58 | CR: -
                         </div>
 
-                        <form action="{{ route('gugus.ahp.store') }}" method="POST"
-                            class="flex items-center gap-3">
+                        <form action="{{ route('gugus.ahp.store') }}" method="POST" class="flex items-center gap-3">
                             @csrf
                             <input type="hidden" name="matriks_json" id="input_matriks_json">
                             <input type="hidden" name="bobot_minat" id="input_bobot_minat">
@@ -372,7 +297,7 @@
                             <input type="hidden" name="consistency_ratio" id="input_cr">
 
                             <button type="submit" id="btnSimpanAHP"
-                                class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                                class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
                                 Simpan & Terapkan ke SAW Mahasiswa
                             </button>
                         </form>
@@ -380,7 +305,7 @@
                 </div>
 
                 <!-- 2. AUDIT & SIMULASI TRANSPARANSI SAW LIVE -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative z-10">
+                <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm relative z-10">
                     <div
                         class="border-b border-slate-100 pb-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -390,11 +315,11 @@
                                 memverifikasi normalisasi (R) dan skor akhir (V).</p>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
                             <label for="pilihDataMhs" class="text-xs font-semibold text-slate-500">Sumber
                                 Data:</label>
                             <select id="pilihDataMhs" onchange="gantiSumberData(this.value)"
-                                class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none cursor-pointer">
+                                class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none cursor-pointer max-w-full">
                                 <option value="simulasi"
                                     {{ ($selectedMhsId ?? 'simulasi') == 'simulasi' ? 'selected' : '' }}>
                                     Data Simulasi Contoh
@@ -600,7 +525,7 @@
             }
 
             btn.className =
-                'w-full h-9 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 shadow-2xs flex items-center justify-between hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer';
+                'w-full h-9 px-2 sm:px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 shadow-2xs flex items-center justify-between hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer';
             btn.innerHTML =
                 `<span id="label_${cell}" class="mx-auto">${nilaiMatriks[cell]}</span><svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>`;
 
@@ -910,6 +835,7 @@
         } else {
             hitungDariMatriks();
         }
+
         // Script Dropdown Profil & Modal Ganti Role
         const profileBtn = document.getElementById('profileBtn');
         const profileDropdown = document.getElementById('profileDropdown');
@@ -943,9 +869,6 @@
         if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
         if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
     </script>
-</body>
-
-</script>
 
 </body>
 

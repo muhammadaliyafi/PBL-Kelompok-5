@@ -12,22 +12,37 @@
 
     <div class="flex min-h-screen w-full">
 
-        <!-- SIDEBAR DOSEN -->
-        <aside
-            class="w-[245px] min-w-[245px] h-screen sticky top-0 bg-[#0f172a] text-white hidden md:flex flex-col justify-between shrink-0 shadow-[3px_0_12px_rgba(0,0,0,0.08)] z-[100]">
+        <!-- BACKDROP GELAP MOBILE -->
+        <div id="mobileSidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[90] md:hidden">
+        </div>
+
+        <!-- SIDEBAR DOSEN (DRAWER DI HP, STICKY DI DESKTOP) -->
+        <aside id="mobileSidebar"
+            class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:sticky md:top-0 w-[250px] md:w-[245px] min-w-[245px] h-screen bg-[#0f172a] text-white flex flex-col justify-between shrink-0 shadow-[3px_0_12px_rgba(0,0,0,0.08)] z-[100] transition-transform duration-200 ease-in-out">
             <div>
                 <!-- LOGO SIPETA -->
-                <div class="min-h-[100px] px-[22px] py-[18px] flex items-center gap-[10px] border-b border-white/[0.08]">
-                    <svg class="w-[36px] h-[36px] shrink-0 text-white" fill="currentColor" viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
-                        <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
-                    </svg>
-                    <div class="flex flex-col">
-                        <h1 class="m-0 text-[20px] leading-[1.2] font-extrabold tracking-[0.3px] text-white">SIPETA</h1>
-                        <p class="mt-[3px] mb-0 text-[11px] font-medium text-[#cbd5e1] whitespace-nowrap">Tugas Akhir
-                            Politala</p>
+                <div
+                    class="min-h-[85px] md:min-h-[100px] px-[22px] py-[18px] flex items-center justify-between gap-[10px] border-b border-white/[0.08]">
+                    <div class="flex items-center gap-[10px]">
+                        <svg class="w-[36px] h-[36px] shrink-0 text-white" fill="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                            <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                        </svg>
+                        <div class="flex flex-col">
+                            <h1 class="m-0 text-[20px] leading-[1.2] font-extrabold tracking-[0.3px] text-white">SIPETA
+                            </h1>
+                            <p class="mt-[3px] mb-0 text-[11px] font-medium text-[#cbd5e1] whitespace-nowrap">Tugas
+                                Akhir
+                                Politala</p>
+                        </div>
                     </div>
+
+                    <!-- Tombol Close (X) khusus HP -->
+                    <button type="button" id="closeMobileSidebar"
+                        class="md:hidden w-8 h-8 rounded-lg bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none cursor-pointer">
+                        &times;
+                    </button>
                 </div>
 
                 <!-- MENU SIDEBAR -->
@@ -98,14 +113,27 @@
             @endphp
 
             <header
-                class="h-[70px] min-h-[70px] bg-white border-b border-[#e2e8f0] flex items-center justify-between px-[30px] sticky top-0 z-50 gap-[15px]">
-                <h1 class="text-[15px] font-semibold text-[#334155]">Sistem Informasi Proposal dan Tugas Akhir</h1>
+                class="h-[64px] md:h-[70px] min-h-[64px] md:min-h-[70px] bg-white border-b border-[#e2e8f0] flex items-center justify-between px-4 md:px-[30px] sticky top-0 z-50 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Tombol Hamburger khusus HP -->
+                    <button type="button" id="openMobileSidebar" aria-label="Buka Menu"
+                        class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                <div class="relative">
+                    <h1 class="text-xs sm:text-[15px] font-semibold text-[#334155] truncate">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </h1>
+                </div>
+
+                <div class="relative shrink-0">
                     <button type="button" id="profileBtn"
                         class="flex items-center gap-[12px] p-[5px] rounded-[10px] hover:bg-[#f1f5f9] transition-colors cursor-pointer focus:outline-none">
                         <span
-                            class="text-[12px] font-semibold text-[#475569] bg-[#f1f5f9] px-[13px] py-[9px] rounded-[8px] border border-[#e2e8f0]">
+                            class="hidden sm:inline-block text-[12px] font-semibold text-[#475569] bg-[#f1f5f9] px-[13px] py-[9px] rounded-[8px] border border-[#e2e8f0]">
                             {{ $namaDosen }}
                         </span>
                         <div
@@ -148,11 +176,11 @@
                 </div>
             </header>
 
-            <main class="flex-1 min-w-0 p-[28px] max-w-7xl w-full mx-auto space-y-6">
+            <main class="flex-1 min-w-0 p-4 sm:p-6 md:p-[28px] max-w-7xl w-full mx-auto space-y-6">
 
                 <!-- Banner Header -->
                 <div
-                    class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    class="bg-[#0F172A] rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-base font-bold mb-1">Verifikasi Pengajuan Judul Bimbingan</h3>
                         <p class="text-slate-300 text-xs">Klik tombol <strong class="text-white">Periksa &amp;
@@ -180,7 +208,7 @@
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
                             <thead>
                                 <tr
                                     class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -424,6 +452,26 @@
     </div>
 
     <script>
+        // DRAWER SIDEBAR MOBILE
+        const mobileSidebar = document.getElementById('mobileSidebar');
+        const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
+        const openMobileSidebar = document.getElementById('openMobileSidebar');
+        const closeMobileSidebar = document.getElementById('closeMobileSidebar');
+
+        function bukaSidebarMobile() {
+            if (mobileSidebar) mobileSidebar.classList.remove('-translate-x-full');
+            if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.remove('hidden');
+        }
+
+        function tutupSidebarMobile() {
+            if (mobileSidebar) mobileSidebar.classList.add('-translate-x-full');
+            if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.add('hidden');
+        }
+
+        if (openMobileSidebar) openMobileSidebar.addEventListener('click', bukaSidebarMobile);
+        if (closeMobileSidebar) closeMobileSidebar.addEventListener('click', tutupSidebarMobile);
+        if (mobileSidebarBackdrop) mobileSidebarBackdrop.addEventListener('click', tutupSidebarMobile);
+
         const proposalsData = @json($proposals);
         const autoOpenId = @json(request('review_id'));
 

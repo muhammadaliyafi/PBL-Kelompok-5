@@ -48,7 +48,21 @@
             width: 100%;
         }
 
-        /* SIDEBAR (Persis Dospem) */
+        /* BACKDROP GELAP MOBILE */
+        .koor-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(2px);
+            z-index: 95;
+        }
+
+        .koor-sidebar-backdrop.is-open {
+            display: block;
+        }
+
+        /* SIDEBAR */
         .koor-sidebar {
             width: 245px;
             min-width: 245px;
@@ -63,6 +77,7 @@
             flex-shrink: 0;
             box-shadow: 3px 0 12px rgba(0, 0, 0, .08);
             z-index: 100;
+            transition: transform .25s ease;
         }
 
         /* BRAND SIPETA */
@@ -71,8 +86,15 @@
             padding: 18px 22px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .koor-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .koor-brand-icon {
@@ -102,6 +124,27 @@
             font-weight: 500;
             color: #cbd5e1;
             white-space: nowrap;
+        }
+
+        /* TOMBOL CLOSE SIDEBAR MOBILE */
+        .koor-sidebar-close {
+            display: none;
+            background: rgba(255, 255, 255, .08);
+            border: none;
+            color: #cbd5e1;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 20px;
+            line-height: 1;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .koor-sidebar-close:hover {
+            background: rgba(255, 255, 255, .16);
+            color: #fff;
         }
 
         /* MENU SIDEBAR */
@@ -165,7 +208,7 @@
             min-height: 100vh;
         }
 
-        /* NAVBAR ATAS (Persis Dospem) */
+        /* NAVBAR ATAS */
         .koor-navbar {
             height: 70px;
             min-height: 70px;
@@ -181,15 +224,46 @@
             z-index: 50;
         }
 
+        .koor-navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .koor-hamburger-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .koor-hamburger-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
         .koor-navbar-title {
             font-size: 15px;
             font-weight: 600;
             color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* PROFIL KOORPRODI */
         .koor-profile {
             position: relative;
+            flex-shrink: 0;
         }
 
         .koor-profile-btn {
@@ -446,69 +520,51 @@
             }
         }
 
+        /* RESPONSIVE DRAWER HP & TABLET */
         @media (max-width: 900px) {
             .koor-sidebar {
-                width: 230px;
-                min-width: 230px;
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: 255px;
+                min-width: 255px;
+                height: 100vh;
+                transform: translateX(-100%);
             }
 
-            .koor-brand {
-                padding: 18px;
-                gap: 10px;
+            .koor-sidebar.is-open {
+                transform: translateX(0);
             }
 
-            .koor-content {
-                padding: 20px;
+            .koor-sidebar-close {
+                display: flex;
+            }
+
+            .koor-hamburger-btn {
+                display: flex;
             }
 
             .koor-navbar {
-                padding: 0 18px;
+                padding: 0 16px;
+                height: 64px;
+                min-height: 64px;
+            }
+
+            .koor-navbar-title {
+                font-size: 13px;
+            }
+
+            .koor-content {
+                padding: 16px;
             }
         }
 
         @media (max-width: 600px) {
-            .koor-layout {
-                flex-direction: column;
-            }
-
-            .koor-sidebar {
-                width: 100%;
-                min-width: 100%;
-                height: auto;
-                min-height: auto;
-                position: relative;
-            }
-
-            .koor-brand {
-                min-height: 85px;
-                padding: 12px 20px;
-            }
-
-            .koor-menu {
-                padding: 10px;
-            }
-
-            .koor-sidebar-footer {
-                padding: 12px;
-            }
-
-            .koor-navbar {
-                position: relative;
-                min-height: 65px;
-                height: auto;
-                padding: 12px;
-            }
-
             .koor-navbar-title {
-                font-size: 11px;
+                font-size: 12px;
             }
 
             .koor-role-label {
                 display: none;
-            }
-
-            .koor-content {
-                padding: 15px;
             }
         }
     </style>
@@ -534,22 +590,31 @@
 
     <div class="koor-layout">
 
+        <!-- BACKDROP GELAP SAAT SIDEBAR DIBUKA DI HP -->
+        <div id="koorSidebarBackdrop" class="koor-sidebar-backdrop no-print"></div>
+
         <!-- SIDEBAR -->
-        <aside class="koor-sidebar no-print">
+        <aside id="koorSidebar" class="koor-sidebar no-print">
 
             <div>
                 <!-- LOGO SIPETA -->
                 <div class="koor-brand">
-                    <svg class="koor-brand-icon" fill="currentColor" viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
-                        <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
-                    </svg>
+                    <div class="koor-brand-left">
+                        <svg class="koor-brand-icon" fill="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                            <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                        </svg>
 
-                    <div class="koor-brand-text">
-                        <h1>SIPETA</h1>
-                        <p>Tugas Akhir Politala</p>
+                        <div class="koor-brand-text">
+                            <h1>SIPETA</h1>
+                            <p>Tugas Akhir Politala</p>
+                        </div>
                     </div>
+
+                    <button type="button" id="closeKoorSidebar" class="koor-sidebar-close" aria-label="Tutup Menu">
+                        &times;
+                    </button>
                 </div>
 
                 <!-- MENU SIDEBAR KOORPRODI -->
@@ -605,8 +670,17 @@
             <!-- NAVBAR ATAS -->
             <header class="koor-navbar no-print">
 
-                <div class="koor-navbar-title">
-                    Sistem Informasi Proposal dan Tugas Akhir
+                <div class="koor-navbar-left">
+                    <button type="button" id="openKoorSidebar" class="koor-hamburger-btn" aria-label="Buka Menu">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <div class="koor-navbar-title">
+                        Sistem Informasi Proposal dan Tugas Akhir
+                    </div>
                 </div>
 
                 <!-- PROFIL KOORDINATOR PRODI -->
@@ -731,6 +805,27 @@
 
     <!-- JAVASCRIPT -->
     <script>
+        // DRAWER SIDEBAR MOBILE
+        const koorSidebar = document.getElementById('koorSidebar');
+        const koorSidebarBackdrop = document.getElementById('koorSidebarBackdrop');
+        const openKoorSidebar = document.getElementById('openKoorSidebar');
+        const closeKoorSidebar = document.getElementById('closeKoorSidebar');
+
+        function bukaSidebarKoor() {
+            if (koorSidebar) koorSidebar.classList.add('is-open');
+            if (koorSidebarBackdrop) koorSidebarBackdrop.classList.add('is-open');
+        }
+
+        function tutupSidebarKoor() {
+            if (koorSidebar) koorSidebar.classList.remove('is-open');
+            if (koorSidebarBackdrop) koorSidebarBackdrop.classList.remove('is-open');
+        }
+
+        if (openKoorSidebar) openKoorSidebar.addEventListener('click', bukaSidebarKoor);
+        if (closeKoorSidebar) closeKoorSidebar.addEventListener('click', tutupSidebarKoor);
+        if (koorSidebarBackdrop) koorSidebarBackdrop.addEventListener('click', tutupSidebarKoor);
+
+        // DROPDOWN PROFIL
         const profileBtn = document.getElementById('profileBtn');
         const profileDropdown = document.getElementById('profileDropdown');
 
@@ -752,6 +847,7 @@
             }
         });
 
+        // MODAL GANTI ROLE
         const btnGantiRole = document.getElementById('btnGantiRole');
         const modalRole = document.getElementById('modalRole');
         const closeModalRole = document.getElementById('closeModalRole');
@@ -781,6 +877,7 @@
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 tutupModalRole();
+                tutupSidebarKoor();
                 if (profileDropdown) {
                     profileDropdown.classList.add('is-hidden');
                 }

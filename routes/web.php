@@ -46,26 +46,28 @@ use App\Http\Controllers\Koorprodi\DashboardController as KoorprodiDashboardCont
 // ==========================================
 Route::get('/', function () {
     if (Auth::check()) {
-        $role = Auth::user()->role;
-        return match ($role) {
-            'admin', 'gugus_ta'    => redirect()->route('gugusta.dashboard'),
-            'koorprodi', 'kaprodi' => redirect()->route('koorprodi.dashboard'),
-            'dosen', 'dospem'      => redirect()->route('dosen.dashboard'),
-            default                => redirect()->route('mahasiswa.dashboard'),
-        };
+        $user = Auth::user();
+        $keahlian = (string) ($user->keahlian ?? '');
+
+        if (in_array($user->role, ['admin', 'gugus_ta'], true) || str_contains($keahlian, 'Gugus TA')) {
+            return redirect()->route('gugusta.dashboard');
+        }
+        if (in_array($user->role, ['koorprodi', 'kaprodi'], true) || str_contains($keahlian, 'Koorprodi')) {
+            return redirect()->route('koorprodi.dashboard');
+        }
+        if (in_array($user->role, ['dosen', 'dospem'], true)) {
+            return redirect()->route('dosen.dashboard');
+        }
+
+        return $user->status_verifikasi !== 'approved'
+            ? redirect()->route('mahasiswa.status-verifikasi')
+            : redirect()->route('mahasiswa.dashboard');
     }
     return view('login');
 })->name('login');
-
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login.form');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-
-Route::post('/logout', function (Request $request) {
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-    return redirect()->route('login')->with('success', 'Anda telah berhasil keluar.');
-})->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Route Google SSO
 Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');
