@@ -209,16 +209,23 @@
             color: #94a3b8;
         }
 
+<<<<<<< HEAD
         /* Workflow Card (Alur Kerja) */
         .workflow-card {
             margin-top: 28px;
             padding: 24px;
+=======
+        /* Guide Container & Cards */
+        .guide-card-wrapper {
+>>>>>>> 29c323bc10f26ef9999e733665376a766decdc99
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
+            padding: 24px;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
         }
 
+<<<<<<< HEAD
         .workflow-header {
             display: flex;
             justify-content: space-between;
@@ -291,10 +298,91 @@
 
         .step-title {
             font-size: 13.5px;
+=======
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .guide-step {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top-width: 4px;
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .guide-step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.06);
+            border-color: #cbd5e1;
+        }
+
+        .guide-step.step-blue {
+            border-top-color: #2563eb;
+        }
+
+        .guide-step.step-amber {
+            border-top-color: #f59e0b;
+        }
+
+        .guide-step.step-emerald {
+            border-top-color: #10b981;
+        }
+
+        .guide-step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .step-blue .step-num {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .step-amber .step-num {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .step-emerald .step-num {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .guide-icon {
+            color: #64748b;
+            display: flex;
+            align-items: center;
+        }
+
+        .guide-step h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+>>>>>>> 29c323bc10f26ef9999e733665376a766decdc99
             font-weight: 700;
             color: #0f172a;
         }
 
+<<<<<<< HEAD
         .step-desc {
             margin: 0;
             font-size: 12.5px;
@@ -303,6 +391,40 @@
         }
 
         .workflow-footer {
+=======
+        .guide-step p {
+            margin: 0 0 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .guide-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .badge-amber {
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .badge-emerald {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .dashboard-note {
+>>>>>>> 29c323bc10f26ef9999e733665376a766decdc99
             display: flex;
             align-items: center;
             gap: 8px;
@@ -316,6 +438,10 @@
         @media (max-width: 1024px) {
             .stats-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .guide-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -343,6 +469,10 @@
             .section-heading {
                 flex-direction: column;
                 align-items: flex-start;
+            }
+
+            .guide-card-wrapper {
+                padding: 16px;
             }
         }
     </style>
@@ -457,6 +587,7 @@
             </div>
         </div>
 
+<<<<<<< HEAD
         <!-- ALUR KERJA DOSEN PEMBIMBING -->
         <div class="workflow-card">
             <div class="workflow-header">
@@ -499,6 +630,85 @@
                         Pilih <strong>ACC &amp; Teruskan ke Gugus TA</strong>, <strong>Kembalikan untuk Revisi</strong>,
                         atau <strong>Tolak Judul</strong> disertai catatan evaluasi.
                     </p>
+=======
+        <!-- PANDUAN PENGGUNAAN SIPETA -->
+        <div class="section-heading">
+            <div>
+                <h2>Panduan Penggunaan SIPETA</h2>
+                <p>Alur praktis bagi Dosen Pembimbing dalam memproses tugas akhir mahasiswa.</p>
+            </div>
+        </div>
+
+        <div class="guide-card-wrapper">
+            <div class="guide-grid">
+                <!-- Langkah 01 -->
+                <div class="guide-step step-blue">
+                    <div>
+                        <div class="guide-step-top">
+                            <span class="step-num">01</span>
+                            <span class="guide-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <h3>Cek Mahasiswa Bimbingan</h3>
+                        <p>
+                            Mahasiswa yang sudah dibagi oleh tim Gugus TA akan otomatis masuk ke data bimbingan Anda.
+                        </p>
+                    </div>
+                    <div>
+                        <span class="guide-badge badge-blue">Otomatis Masuk</span>
+                    </div>
+                </div>
+
+                <!-- Langkah 02 -->
+                <div class="guide-step step-amber">
+                    <div>
+                        <div class="guide-step-top">
+                            <span class="step-num">02</span>
+                            <span class="guide-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <h3>Periksa &amp; Putuskan Judul</h3>
+                        <p>
+                            Cek usulan judul, lalu setujui, minta revisi, atau tolak jika belum sesuai di menu Verifikasi Judul.
+                        </p>
+                    </div>
+                    <div>
+                        <span class="guide-badge badge-amber">Butuh Tindakan</span>
+                    </div>
+                </div>
+
+                <!-- Langkah 03 -->
+                <div class="guide-step step-emerald">
+                    <div>
+                        <div class="guide-step-top">
+                            <span class="step-num">03</span>
+                            <span class="guide-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <h3>Lihat Riwayat &amp; Arsip</h3>
+                        <p>
+                            Pantau judul yang sudah disetujui, ditolak, maupun berkas yang tersimpan di menu Data Arsip.
+                        </p>
+                    </div>
+                    <div>
+                        <span class="guide-badge badge-emerald">Tersimpan Otomatis</span>
+                    </div>
+>>>>>>> 29c323bc10f26ef9999e733665376a766decdc99
                 </div>
             </div>
 
