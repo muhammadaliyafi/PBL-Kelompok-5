@@ -209,6 +209,179 @@
             color: #94a3b8;
         }
 
+        /* Daftar Mahasiswa Bimbingan Card */
+        .bimbingan-card {
+            margin-top: 28px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            overflow: hidden;
+        }
+
+        .bimbingan-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .bimbingan-header h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .bimbingan-header p {
+            margin: 4px 0 0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .bimbingan-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .bimbingan-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 650px;
+        }
+
+        .bimbingan-table thead th {
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .bimbingan-table tbody td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12.5px;
+            vertical-align: top;
+        }
+
+        .bimbingan-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .bimbingan-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .mhs-name {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .mhs-nim {
+            font-size: 11px;
+            color: #64748b;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            margin-top: 2px;
+        }
+
+        .topic-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .judul-text {
+            margin-top: 6px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        .judul-empty {
+            margin-top: 6px;
+            font-size: 12px;
+            font-style: italic;
+            color: #94a3b8;
+        }
+
+        .date-meta {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .st-emerald {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .st-amber {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .st-rose {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+        }
+
+        .st-blue {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .st-slate {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-detail-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 13px;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-detail-link:hover {
+            background: #2563eb;
+        }
+
         /* Workflow Card (Alur Kerja) */
         .workflow-card {
             margin-top: 28px;
@@ -454,6 +627,95 @@
                     <div class="stat-number" style="color: #e11d48;">{{ $perluRevisi ?? 0 }}</div>
                     <span class="stat-sub">Berkas</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- DAFTAR MAHASISWA BIMBINGAN -->
+        <div class="bimbingan-card">
+            <div class="bimbingan-header">
+                <div>
+                    <h2>Daftar Mahasiswa Bimbingan</h2>
+                    <p>Mahasiswa yang telah diploting Gugus TA beserta progres pengajuan judulnya.</p>
+                </div>
+                <span class="workflow-badge">{{ count($mahasiswaBimbingan ?? []) }} Mahasiswa</span>
+            </div>
+
+            <div class="bimbingan-table-wrap">
+                <table class="bimbingan-table">
+                    <thead>
+                        <tr>
+                            <th>Mahasiswa</th>
+                            <th>Topik &amp; Judul TA</th>
+                            <th>Status</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($mahasiswaBimbingan ?? [] as $mhs)
+                            @php
+                                $statusJudul = $mhs->status ?? null;
+                                $stLow = strtolower($statusJudul ?? '');
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="mhs-name">{{ $mhs->user_nama ?? ($mhs->nama ?? '-') }}</div>
+                                    <div class="mhs-nim">{{ $mhs->user_nim ?? ($mhs->nim ?? '-') }}</div>
+                                </td>
+
+                                <td style="max-width: 440px;">
+                                    @if (!empty($mhs->nama_topik) || !empty($mhs->kode_topik))
+                                        <span class="topic-pill">
+                                            {{ ($mhs->kode_topik ? $mhs->kode_topik . ' - ' : '') . ($mhs->nama_topik ?? 'Topik') }}
+                                        </span>
+                                    @endif
+
+                                    @if (!empty($mhs->judul_ta))
+                                        <div class="judul-text">{{ $mhs->judul_ta }}</div>
+                                        @if (!empty($mhs->created_at))
+                                            <div class="date-meta">
+                                                Diajukan:
+                                                {{ \Carbon\Carbon::parse($mhs->created_at)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                            </div>
+                                        @endif
+                                    @else
+                                        <div class="judul-empty">Mahasiswa belum mengajukan judul Tugas Akhir.</div>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if (empty($statusJudul))
+                                        <span class="status-badge st-slate">Belum Mengajukan</span>
+                                    @elseif (str_contains($stLow, 'disetujui') || str_contains($stLow, 'acc'))
+                                        <span class="status-badge st-emerald">{{ $statusJudul }}</span>
+                                    @elseif (str_contains($stLow, 'revisi'))
+                                        <span class="status-badge st-amber">{{ $statusJudul }}</span>
+                                    @elseif (str_contains($stLow, 'tolak'))
+                                        <span class="status-badge st-rose">{{ $statusJudul }}</span>
+                                    @else
+                                        <span class="status-badge st-blue">{{ $statusJudul }}</span>
+                                    @endif
+                                </td>
+
+                                <td style="text-align: center;">
+                                    @if (!empty($mhs->pengajuan_id))
+                                        <a href="{{ route('dosen.validasi', ['review_id' => $mhs->pengajuan_id]) }}"
+                                            class="btn-detail-link">
+                                            Lihat Detail &rarr;
+                                        </a>
+                                    @else
+                                        <span style="font-size: 11px; color: #94a3b8;">Menunggu Draft</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 36px 20px; color: #94a3b8;">
+                                    Belum ada mahasiswa bimbingan yang diploting oleh Gugus TA.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
 

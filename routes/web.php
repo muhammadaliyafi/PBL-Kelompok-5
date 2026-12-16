@@ -628,7 +628,7 @@ Route::middleware(['auth', CekHakAksesDosen::class . ':dosen'])->prefix('dosen')
             }
         }
 
-        // Ambil list ID mahasiswa yang di-ploting ke Dosen ini (sama persis dengan VerifikasiController)
+        // Ambil list ID mahasiswa yang di-ploting ke Dosen ini
         $mahasiswaIds = DB::table('plotings')
             ->where('dospem_id', $dospemId)
             ->pluck('mahasiswa_id');
@@ -643,11 +643,31 @@ Route::middleware(['auth', CekHakAksesDosen::class . ':dosen'])->prefix('dosen')
         $disetujui        = $pengajuan->whereIn('status', ['Disetujui Dospem', 'ACC Final', 'Disetujui'])->count();
         $perluRevisi      = $pengajuan->whereIn('status', ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA'])->count();
 
+        // Daftar detail mahasiswa bimbingan
+        $mahasiswaBimbingan = DB::table('plotings')
+            ->join('users', 'plotings.mahasiswa_id', '=', 'users.id')
+            ->leftJoin('pengajuan_topiks', 'pengajuan_topiks.user_id', '=', 'users.id')
+            ->leftJoin('pengajuan_juduls', 'pengajuan_juduls.user_id', '=', 'users.id')
+            ->where('plotings.dospem_id', $dospemId)
+            ->select(
+                'users.nama as user_nama',
+                'users.nim as user_nim',
+                DB::raw('COALESCE(pengajuan_juduls.kode_topik, pengajuan_topiks.kode_topik) as kode_topik'),
+                DB::raw('COALESCE(pengajuan_juduls.nama_topik, pengajuan_topiks.nama_topik) as nama_topik'),
+                'pengajuan_juduls.id as pengajuan_id',
+                'pengajuan_juduls.judul_ta',
+                'pengajuan_juduls.status',
+                'pengajuan_juduls.created_at'
+            )
+            ->orderBy('users.nama')
+            ->get();
+
         return view('pages.dashboard', compact(
             'totalBimbingan',
             'menungguValidasi',
             'disetujui',
-            'perluRevisi'
+            'perluRevisi',
+            'mahasiswaBimbingan'
         ));
     })->name('dashboard');
 
