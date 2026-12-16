@@ -620,32 +620,30 @@ Route::middleware(['auth', CekHakAksesDosen::class . ':dosen'])->prefix('dosen')
     Route::get('/dashboard', function () {
         $dospemId = Auth::id();
 
-        $bimbingan = DB::table('plotings')
-            ->join('users', 'plotings.mahasiswa_id', '=', 'users.id')
-            ->leftJoin('pengajuan_topiks', 'users.id', '=', 'pengajuan_topiks.user_id')
-            ->leftJoin('pengajuan_juduls', 'users.id', '=', 'pengajuan_juduls.user_id')
-            ->where('plotings.dospem_id', $dospemId)
-            ->select(
-                'users.id as mahasiswa_id',
-                'users.nama',
-                'users.nim',
-                'pengajuan_topiks.nama_topik',
-                'pengajuan_juduls.id as judul_id',
-                'pengajuan_juduls.judul_ta',
-                'pengajuan_juduls.status',
-                'pengajuan_juduls.created_at as tanggal_judul',
-                'plotings.created_at as tanggal_ploting'
-            )
-            ->orderByDesc('plotings.created_at')
+        // Samakan logika fallback dengan VerifikasiController jika akun role bukan 'dospem' murni
+        if (!$dospemId || (Auth::user()->role ?? '') !== 'dospem') {
+            $adaPlotingSendiri = DB::table('plotings')->where('dospem_id', $dospemId)->exists();
+            if (!$adaPlotingSendiri) {
+                $dospemId = DB::table('plotings')->value('dospem_id') ?? 0;
+            }
+        }
+
+        // Ambil list ID mahasiswa yang di-ploting ke Dosen ini (sama persis dengan VerifikasiController)
+        $mahasiswaIds = DB::table('plotings')
+            ->where('dospem_id', $dospemId)
+            ->pluck('mahasiswa_id');
+
+        $totalBimbingan = $mahasiswaIds->count();
+
+        $pengajuan = DB::table('pengajuan_juduls')
+            ->whereIn('user_id', $mahasiswaIds)
             ->get();
 
-        $totalBimbingan   = $bimbingan->count();
-        $menungguValidasi = $bimbingan->whereIn('status', ['Menunggu Dospem', 'Sedang Diperiksa Dospem'])->count();
-        $disetujui        = $bimbingan->whereIn('status', ['Disetujui Dospem', 'ACC Final', 'Disetujui'])->count();
-        $perluRevisi      = $bimbingan->whereIn('status', ['Revisi', 'Ditolak', 'Ditolak Gugus TA'])->count();
+        $menungguValidasi = $pengajuan->whereIn('status', ['Menunggu Dospem', 'Menunggu Verifikasi', 'Sedang Diperiksa Dospem'])->count();
+        $disetujui        = $pengajuan->whereIn('status', ['Disetujui Dospem', 'ACC Final', 'Disetujui'])->count();
+        $perluRevisi      = $pengajuan->whereIn('status', ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA'])->count();
 
         return view('pages.dashboard', compact(
-            'bimbingan',
             'totalBimbingan',
             'menungguValidasi',
             'disetujui',
