@@ -209,219 +209,119 @@
             color: #94a3b8;
         }
 
-        /* Table Card */
-        .table-card {
-            overflow: hidden;
+        /* Workflow Card (Alur Kerja) */
+        .workflow-card {
+            margin-top: 28px;
+            padding: 24px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
         }
 
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .dashboard table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 720px;
-        }
-
-        .dashboard th {
-            padding: 14px 20px;
-            text-align: left;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            color: #475569;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            white-space: nowrap;
-        }
-
-        .dashboard td {
-            padding: 16px 20px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 13px;
-            color: #334155;
-            vertical-align: middle;
-        }
-
-        .dashboard tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .dashboard tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        /* Student Cell */
-        .student-info {
+        .workflow-header {
             display: flex;
-            align-items: center;
+            justify-content: space-between;
+            align-items: flex-start;
             gap: 12px;
+            margin-bottom: 18px;
         }
 
-        .student-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #dbeafe;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .student-name {
+        .workflow-header h2 {
+            margin: 0;
+            font-size: 17px;
             font-weight: 700;
             color: #0f172a;
-            font-size: 13px;
         }
 
-        .student-nim {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 11.5px;
+        .workflow-header p {
+            margin: 4px 0 0;
+            font-size: 12.5px;
             color: #64748b;
-            margin-top: 2px;
         }
 
-        .topic-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            margin-top: 6px;
-            padding: 3px 8px;
-            border-radius: 6px;
+        .workflow-badge {
+            padding: 5px 12px;
+            border-radius: 9999px;
             background: #f1f5f9;
             color: #475569;
             font-size: 11px;
-            font-weight: 600;
-        }
-
-        /* Status Badges with Dot */
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 11px;
-            border-radius: 9999px;
-            font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             white-space: nowrap;
         }
 
-        .status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
         }
 
-        .status-unsubmitted {
+        .workflow-step {
+            padding: 18px;
+            border-radius: 14px;
             background: #f8fafc;
-            color: #64748b;
-            border: 1px dashed #cbd5e1;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
         }
 
-        .status-waiting {
-            background: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fde68a;
+        .workflow-step.active-step {
+            background: #eff6ff;
+            border-color: #bfdbfe;
         }
 
-        .status-approved {
-            background: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
+        .step-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
         }
 
-        .status-revision {
-            background: #fefce8;
-            color: #a16207;
-            border: 1px solid #fef08a;
-        }
-
-        .status-rejected {
-            background: #fff1f2;
-            color: #be123c;
-            border: 1px solid #fecdd3;
-        }
-
-        /* Buttons */
-        .btn {
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border: 1px solid transparent;
-            border-radius: 10px;
             font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
+            font-weight: 800;
+            color: #ffffff;
+            flex-shrink: 0;
         }
 
-        .btn:hover {
-            transform: translateY(-1px);
+        .step-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
         }
 
-        .btn-blue {
-            background: #2563eb;
-            color: #ffffff !important;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        .step-desc {
+            margin: 0;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #475569;
         }
 
-        .btn-blue:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-gray {
-            background: #ffffff;
-            color: #334155 !important;
-            border-color: #cbd5e1;
-        }
-
-        .btn-gray:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
-        }
-
-        .btn-disabled {
-            background: #f8fafc;
-            color: #94a3b8 !important;
-            border-color: #e2e8f0;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .empty-row {
-            padding: 40px 20px !important;
-            text-align: center;
-            color: #64748b !important;
-        }
-
-        .dashboard-note {
+        .workflow-footer {
             display: flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 14px;
-            color: #64748b;
+            gap: 8px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
             font-size: 12px;
+            color: #64748b;
         }
 
         @media (max-width: 1024px) {
             .stats-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .workflow-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -461,7 +361,7 @@
                 </div>
                 <h1>Selamat Datang, {{ Auth::user()->nama ?? 'Dosen Pembimbing' }}!</h1>
                 <p>
-                    Pantau daftar mahasiswa bimbingan hasil plotting Gugus TA dan kelola proses validasi pengajuan
+                    Pantau ringkasan mahasiswa bimbingan hasil plotting Gugus TA dan kelola proses validasi pengajuan
                     judul Tugas Akhir secara terintegrasi.
                 </p>
             </div>
@@ -557,158 +457,60 @@
             </div>
         </div>
 
-        <!-- TABEL MAHASISWA BIMBINGAN -->
-        <div class="section-heading">
-            <div>
-                <h2>Daftar Mahasiswa Bimbingan & Pengajuan Judul</h2>
-                <p>Mahasiswa yang telah diploting ke Anda beserta status pengajuan judul terbarunya.</p>
+        <!-- ALUR KERJA DOSEN PEMBIMBING -->
+        <div class="workflow-card">
+            <div class="workflow-header">
+                <div>
+                    <h2>Alur Kerja Dosen Pembimbing</h2>
+                    <p>Tahapan standar peninjauan hingga validasi pengajuan judul Tugas Akhir mahasiswa bimbingan.</p>
+                </div>
+                <span class="workflow-badge">3 Tahap Utama</span>
             </div>
 
+            <div class="workflow-grid">
+                <div class="workflow-step">
+                    <div class="step-title-row">
+                        <span class="step-num" style="background: #2563eb;">1</span>
+                        <span class="step-title">Periksa &amp; Kunci Pengajuan</span>
+                    </div>
+                    <p class="step-desc">
+                        Buka menu <strong>Verifikasi Judul</strong> dan klik <strong>Periksa &amp; Kunci</strong> agar
+                        pengajuan tidak diubah mahasiswa selama peninjauan.
+                    </p>
+                </div>
 
-        </div>
+                <div class="workflow-step active-step">
+                    <div class="step-title-row">
+                        <span class="step-num" style="background: #1d4ed8;">2</span>
+                        <span class="step-title">Evaluasi Kelayakan Judul</span>
+                    </div>
+                    <p class="step-desc">
+                        Tinjau kesesuaian topik, studi kasus/mitra, teknologi yang digunakan, serta deskripsi latar
+                        belakang proposal mahasiswa.
+                    </p>
+                </div>
 
-        <div class="table-card">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 56px;">No.</th>
-                            <th>Mahasiswa</th>
-                            <th>Topik & Judul Pengajuan</th>
-                            <th>Status Validasi</th>
-                            <th style="text-align: center;">Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse ($bimbingan ?? [] as $index => $mhs)
-                            @php
-                                $status = $mhs->status;
-                                $badgeClass = 'status-unsubmitted';
-                                $dotColor = '#94a3b8';
-                                $statusLabel = 'Belum Ajukan Judul';
-
-                                if (in_array($status, ['Menunggu Dospem', 'Sedang Diperiksa Dospem'])) {
-                                    $badgeClass = 'status-waiting';
-                                    $dotColor = '#f59e0b';
-                                    $statusLabel =
-                                        $status === 'Sedang Diperiksa Dospem'
-                                            ? 'Sedang Diperiksa'
-                                            : 'Menunggu Validasi';
-                                } elseif (in_array($status, ['Disetujui Dospem', 'ACC Final', 'Disetujui'])) {
-                                    $badgeClass = 'status-approved';
-                                    $dotColor = '#10b981';
-                                    $statusLabel = $status;
-                                } elseif ($status === 'Revisi') {
-                                    $badgeClass = 'status-revision';
-                                    $dotColor = '#eab308';
-                                    $statusLabel = 'Perlu Revisi';
-                                } elseif (in_array($status, ['Ditolak', 'Ditolak Gugus TA'])) {
-                                    $badgeClass = 'status-rejected';
-                                    $dotColor = '#f43f5e';
-                                    $statusLabel = $status;
-                                }
-
-                                $inisial = strtoupper(substr($mhs->nama ?? 'M', 0, 2));
-                            @endphp
-                            <tr>
-                                <td style="font-weight: 600; color: #64748b;">{{ $index + 1 }}</td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">{{ $inisial }}</div>
-                                        <div>
-                                            <div class="student-name">{{ $mhs->nama }}</div>
-                                            <div class="student-nim">{{ $mhs->nim ?? '-' }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td style="max-width: 440px;">
-                                    @if ($mhs->judul_ta)
-                                        <div style="font-weight: 700; color: #0f172a; line-height: 1.45;">
-                                            "{{ $mhs->judul_ta }}"
-                                        </div>
-                                        <div class="topic-pill">
-                                            <svg width="12" height="12" fill="none" stroke="currentColor"
-                                                stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                                            </svg>
-                                            <span>{{ $mhs->nama_topik ?? 'Topik Terpilih' }}</span>
-                                        </div>
-                                    @else
-                                        <div style="font-size: 12.5px; color: #64748b;">
-                                            Baru memilih topik:
-                                            <span
-                                                style="font-weight: 600; color: #334155;">{{ $mhs->nama_topik ?? '-' }}</span>
-                                        </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span class="status-badge {{ $badgeClass }}">
-                                        <span class="status-dot" style="background: {{ $dotColor }};"></span>
-                                        <span>{{ $statusLabel }}</span>
-                                    </span>
-                                </td>
-                                <td style="text-align: center;">
-                                    @if ($mhs->judul_id)
-                                        @php
-                                            $perluAksi = in_array($status, [
-                                                'Menunggu Dospem',
-                                                'Sedang Diperiksa Dospem',
-                                            ]);
-                                        @endphp
-                                        <a class="btn {{ $perluAksi ? 'btn-blue' : 'btn-gray' }}"
-                                            href="{{ route('dosen.validasi') }}">
-                                            @if ($perluAksi)
-                                                <svg width="14" height="14" fill="none" stroke="currentColor"
-                                                    stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                                </svg>
-                                                <span>Periksa</span>
-                                            @else
-                                                <svg width="14" height="14" fill="none" stroke="currentColor"
-                                                    stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
-                                                <span>Detail</span>
-                                            @endif
-                                        </a>
-                                    @else
-                                        <span class="btn btn-disabled">Menunggu Mahasiswa</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="empty-row">
-                                    <svg width="36" height="36" fill="none" stroke="#cbd5e1"
-                                        stroke-width="1.5" viewBox="0 0 24 24"
-                                        style="margin: 0 auto 8px; display: block;">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <div style="font-weight: 600; color: #475569;">Belum ada mahasiswa bimbingan</div>
-                                    <div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">Data mahasiswa akan
-                                        muncul otomatis setelah Gugus TA melakukan plotting.</div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                <div class="workflow-step">
+                    <div class="step-title-row">
+                        <span class="step-num" style="background: #059669;">3</span>
+                        <span class="step-title">Keputusan Validasi</span>
+                    </div>
+                    <p class="step-desc">
+                        Pilih <strong>ACC &amp; Teruskan ke Gugus TA</strong>, <strong>Kembalikan untuk Revisi</strong>,
+                        atau <strong>Tolak Judul</strong> disertai catatan evaluasi.
+                    </p>
+                </div>
             </div>
-        </div>
 
-        <div class="dashboard-note">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Data disinkronkan secara otomatis dari hasil plotting Gugus TA dan pengajuan judul mahasiswa.</span>
+            <div class="workflow-footer">
+                <svg width="15" height="15" fill="none" stroke="#2563eb" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Judul yang telah di-ACC oleh Dosen Pembimbing akan otomatis diteruskan ke tahap verifikasi Gugus
+                    TA.</span>
+            </div>
         </div>
 
     </div>

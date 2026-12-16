@@ -20,7 +20,7 @@
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 gap-3">
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <!-- Tombol Hamburger khusus HP -->
                     <button type="button" id="openGugusSidebar" aria-label="Buka Menu"
