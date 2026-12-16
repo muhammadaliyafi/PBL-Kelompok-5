@@ -158,9 +158,10 @@
                     $mhsCollection = collect($mahasiswas ?? []);
                     $dosenCollection = collect($dosens ?? []);
 
-                    $totalTerploting = $plotingCollection->count();
-                    $belumTerploting = max(0, $mhsCollection->count() - $totalTerploting);
-                    $dosenMembimbing = $plotingCollection->pluck('dospem_id')->filter()->unique()->count();
+                    $totalTerploting = $totalSudahDiploting ?? $plotingCollection->count();
+                    $belumTerploting = $totalBelumDiploting ?? $mhsCollection->count();
+                    $dosenMembimbing =
+                        $totalDospemTerlibat ?? $plotingCollection->pluck('dospem_id')->filter()->unique()->count();
                 @endphp
 
                 <!-- 3 STAT OVERVIEW CARDS -->
@@ -242,14 +243,37 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih
                                     Mahasiswa</label>
-                                <select name="mahasiswa_id" required
+                                <select id="selectMahasiswa" name="mahasiswa_id" required
                                     class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-700 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all cursor-pointer">
-                                    <option value="">-- Pilih Mahasiswa --</option>
+                                    <option value="" data-kode="" data-topik="">-- Pilih Mahasiswa --
+                                    </option>
                                     @foreach ($mahasiswas as $mhs)
-                                        <option value="{{ $mhs->id }}">{{ $mhs->nim ?? '-' }} -
-                                            {{ $mhs->nama }}</option>
+                                        @php
+                                            $kodeTopik = $mhs->pengajuanTopik->kode_topik ?? '';
+                                            $namaTopik = $mhs->pengajuanTopik->nama_topik ?? 'Belum memilih topik';
+                                        @endphp
+                                        <option value="{{ $mhs->id }}" data-kode="{{ $kodeTopik }}"
+                                            data-topik="{{ $namaTopik }}">
+                                            {{ $mhs->nim ?? '-' }} - {{ $mhs->nama }}
+                                            ({{ $kodeTopik ? $kodeTopik . ' - ' . $namaTopik : $namaTopik }})
+                                        </option>
                                     @endforeach
                                 </select>
+
+                                <!-- Pemberitahuan Topik Pilihan Mahasiswa -->
+                                <div id="infoTopikBox"
+                                    class="hidden mt-2.5 p-3 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-start gap-2.5">
+                                    <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div class="text-[11px] leading-relaxed">
+                                        <span class="font-semibold text-slate-600 block">Topik Pilihan
+                                            Mahasiswa:</span>
+                                        <span id="infoTopikText" class="font-bold text-blue-800"></span>
+                                    </div>
+                                </div>
                             </div>
 
                             <div>
@@ -326,21 +350,24 @@
                                     <tr
                                         class="bg-slate-50/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
                                         <th class="py-3 px-4 w-10 text-center">No</th>
-                                        <th class="py-3 px-5">Mahasiswa</th>
+                                        <th class="py-3 px-5">Mahasiswa &amp; Topik Pilihan</th>
                                         <th class="py-3 px-5">Dosen Pembimbing</th>
-                                        <th class="py-3 px-5 text-center w-28">Aksi</th>
+                                        <th class="py-3 px-5 text-center w-32">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-xs text-slate-600">
                                     @forelse($plotings as $index => $item)
+                                        @php
+                                            $topikMhs = $item->mahasiswa->pengajuanTopik ?? null;
+                                        @endphp
                                         <tr class="hover:bg-slate-50/70 transition-colors">
                                             <td class="py-3.5 px-4 text-center text-slate-400 font-mono">
                                                 {{ $index + 1 }}
                                             </td>
-                                            <td class="py-3.5 px-5 whitespace-nowrap">
-                                                <div class="flex items-center gap-3">
+                                            <td class="py-3.5 px-5">
+                                                <div class="flex items-start gap-3">
                                                     <div
-                                                        class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-[11px] tracking-wider shrink-0">
+                                                        class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-[11px] tracking-wider shrink-0 mt-0.5">
                                                         {{ strtoupper(substr($item->mahasiswa->nama ?? 'MH', 0, 2)) }}
                                                     </div>
                                                     <div>
@@ -350,6 +377,14 @@
                                                         <div class="text-[11px] text-slate-500 font-mono mt-0.5">
                                                             {{ $item->mahasiswa->nim ?? '-' }}
                                                         </div>
+                                                        @if ($topikMhs)
+                                                            <div class="mt-1">
+                                                                <span
+                                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold">
+                                                                    {{ $topikMhs->kode_topik ? $topikMhs->kode_topik . ' - ' : '' }}{{ $topikMhs->nama_topik }}
+                                                                </span>
+                                                            </div>
+                                                        @endif
                                                     </div>
                                                 </div>
                                             </td>
@@ -372,38 +407,11 @@
                                                 </div>
                                             </td>
                                             <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                                                <div class="flex items-center justify-center gap-1.5">
-                                                    <button type="button"
-                                                        onclick="openEditPlotingModal('{{ $item->id }}', '{{ $item->dospem_id }}', '{{ addslashes($item->mahasiswa->nama ?? '') }}')"
-                                                        class="p-1.5 text-slate-600 hover:text-blue-600 bg-slate-100/80 hover:bg-blue-50 border border-slate-200/70 hover:border-blue-200 rounded-lg transition-colors cursor-pointer"
-                                                        title="Ganti Dosen Pembimbing">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                                            </path>
-                                                        </svg>
-                                                    </button>
-
-                                                    <form action="/gugus-ta/ploting/{{ $item->id }}"
-                                                        method="POST"
-                                                        onsubmit="return confirm('Yakin ingin menghapus ploting ini?')">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit"
-                                                            class="p-1.5 text-slate-600 hover:text-rose-600 bg-slate-100/80 hover:bg-rose-50 border border-slate-200/70 hover:border-rose-200 rounded-lg transition-colors cursor-pointer"
-                                                            title="Hapus Ploting">
-                                                            <svg class="w-3.5 h-3.5" fill="none"
-                                                                stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    stroke-width="2"
-                                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                                                </path>
-                                                            </svg>
-                                                        </button>
-                                                    </form>
-                                                </div>
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    Ditetapkan
+                                                </span>
                                             </td>
                                         </tr>
                                     @empty
@@ -429,56 +437,6 @@
 
                 </div>
             </main>
-        </div>
-    </div>
-
-    <!-- MODAL EDIT PLOTING -->
-    <div id="editPlotingModal"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden border border-slate-200">
-            <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-bold">Edit Ploting Dospem</h3>
-                    <p class="text-xs text-slate-300 mt-0.5">Perbarui dosen pembimbing yang ditetapkan untuk mahasiswa
-                    </p>
-                </div>
-                <button type="button" onclick="closeEditPlotingModal()"
-                    class="text-slate-400 hover:text-white transition-colors cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <form id="editPlotingForm" method="POST" class="p-6 space-y-4" novalidate>
-                @csrf
-                @method('PUT')
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Mahasiswa</label>
-                    <input type="text" id="edit_mhs_name" disabled
-                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-100 text-slate-500 font-medium">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ganti Dosen Pembimbing</label>
-                    <select id="edit_dospem_id" name="dospem_id" required
-                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all cursor-pointer">
-                        @foreach ($dosens as $dosen)
-                            <option value="{{ $dosen->id }}">{{ $dosen->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeEditPlotingModal()"
-                        class="px-4 py-2 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">Batal</button>
-                    <button type="submit"
-                        class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-xs cursor-pointer">Simpan
-                        Perubahan</button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -518,25 +476,25 @@
         if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
         if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
 
-        // Modal Edit Ploting (tanpa status)
-        function openEditPlotingModal(id, dospemId, mhsName) {
-            document.getElementById('editPlotingForm').action = '/gugus-ta/ploting/' + id;
-            document.getElementById('edit_mhs_name').value = mhsName;
-            document.getElementById('edit_dospem_id').value = dospemId;
+        // Tampilkan pemberitahuan topik pilihan saat mahasiswa dipilih di dropdown
+        const selectMahasiswa = document.getElementById('selectMahasiswa');
+        const infoTopikBox = document.getElementById('infoTopikBox');
+        const infoTopikText = document.getElementById('infoTopikText');
 
-            const modal = document.getElementById('editPlotingModal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
+        if (selectMahasiswa && infoTopikBox && infoTopikText) {
+            selectMahasiswa.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const kode = selectedOption.getAttribute('data-kode');
+                const topik = selectedOption.getAttribute('data-topik');
 
-        function closeEditPlotingModal() {
-            const modal = document.getElementById('editPlotingModal');
-            if (modal) {
-                modal.classList.remove('flex');
-                modal.classList.add('hidden');
-            }
+                if (this.value && topik) {
+                    infoTopikText.textContent = kode ? `${kode} - ${topik}` : topik;
+                    infoTopikBox.classList.remove('hidden');
+                } else {
+                    infoTopikBox.classList.add('hidden');
+                    infoTopikText.textContent = '';
+                }
+            });
         }
     </script>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Koorprodi;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArsipJudul;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -121,16 +122,17 @@ class DashboardController extends Controller
 
     private function buildRekapQuery(Request $request)
     {
-        $search = trim((string)$request->input('search'));
+        $search = trim((string) $request->input('search'));
         $statusFilter = $request->input('status');
         $topikFilter = $request->input('topik');
         $tahunFilter = $request->input('tahun');
+        $sort = $request->input('sort', 'terbaru');
 
-        $query = DB::table('users as mhs')
+        $query = DB::table('pengajuan_juduls as pj')
+            ->join('users as mhs', 'pj.user_id', '=', 'mhs.id')
             ->leftJoin('pengajuan_topiks as pt', 'mhs.id', '=', 'pt.user_id')
             ->leftJoin('plotings as pl', 'mhs.id', '=', 'pl.mahasiswa_id')
             ->leftJoin('users as dsn', 'pl.dospem_id', '=', 'dsn.id')
-            ->leftJoin('pengajuan_juduls as pj', 'mhs.id', '=', 'pj.user_id')
             ->where('mhs.role', 'mahasiswa')
             ->select(
                 'mhs.id as mahasiswa_id',
@@ -143,12 +145,13 @@ class DashboardController extends Controller
                 'dsn.nip as nip_dospem',
                 'pj.judul_ta',
                 'pj.status as status_judul',
+                'pj.created_at as tanggal_pengajuan',
                 'pj.updated_at as tanggal_update'
             );
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('mhs.nama', 'like', "\%{$search}%")
+                $q->where('mhs.nama', 'like', "%{$search}%")
                     ->orWhere('mhs.nim', 'like', "%{$search}%")
                     ->orWhere('pj.judul_ta', 'like', "%{$search}%")
                     ->orWhere('dsn.nama', 'like', "%{$search}%");
@@ -160,56 +163,63 @@ class DashboardController extends Controller
         }
 
         if (!empty($tahunFilter)) {
-            $query->whereYear('pt.created_at', $tahunFilter);
+            $query->whereYear('pj.created_at', $tahunFilter);
         }
 
         if (!empty($statusFilter)) {
             match ($statusFilter) {
-                'belum_topik'      => $query->whereNull('pt.id'),
-                'menunggu_ploting' => $query->whereNotNull('pt.id')->whereNull('pl.id'),
-                'menunggu_judul'   => $query->whereNotNull('pl.id')->whereNull('pj.id'),
-                'menunggu_dospem'  => $query->whereIn('pj.status', ['Menunggu Dospem', 'Sedang Diperiksa Dospem']),
-                'revisi'           => $query->whereIn('pj.status', ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA']),
-                'disetujui_dospem' => $query->where('pj.status', 'Disetujui Dospem'),
-                'sah'              => $query->whereIn('pj.status', ['ACC Final', 'Disetujui']),
-                default            => null,
+                'review' => $query->whereIn('pj.status', [
+                    'Menunggu Dospem',
+                    'Sedang Diperiksa Dospem',
+                    'Disetujui Dospem',
+                ]),
+                'revisi' => $query->whereIn('pj.status', [
+                    'Revisi',
+                    'Ditolak',
+                    'Ditolak Dospem',
+                    'Ditolak Gugus TA',
+                ]),
+                'sah' => $query->whereIn('pj.status', ['ACC Final', 'Disetujui']),
+                default => null,
             };
         }
 
-        return $query->orderBy('mhs.nim', 'asc');
+        return match ($sort) {
+            'nim_asc'   => $query->orderBy('mhs.nim', 'asc'),
+            'nim_desc'  => $query->orderBy('mhs.nim', 'desc'),
+            'nama_asc'  => $query->orderBy('mhs.nama', 'asc'),
+            'nama_desc' => $query->orderBy('mhs.nama', 'desc'),
+            default     => $query->orderByDesc('pj.updated_at'),
+        };
     }
 
     public function rekapitulasi(Request $request)
     {
         $rekapList = $this->buildRekapQuery($request)->get()->map(function ($row) {
-            if (!$row->nama_topik) {
-                $row->status_progres = 'Belum Pilih Topik';
-                $row->badge_color = 'bg-slate-100 text-slate-600 border-slate-200';
-            } elseif (!$row->nama_dospem) {
-                $row->status_progres = 'Menunggu Plotting Dospem';
-                $row->badge_color = 'bg-amber-50 text-amber-700 border-amber-200';
-            } elseif (!$row->judul_ta) {
-                $row->status_progres = 'Sudah Diploting (Belum Ajukan Judul)';
-                $row->badge_color = 'bg-sky-50 text-sky-700 border-sky-200';
-            } elseif (in_array($row->status_judul, ['ACC Final', 'Disetujui'])) {
+            if (in_array($row->status_judul, ['ACC Final', 'Disetujui'])) {
                 $row->status_progres = 'Sah / ACC Final';
                 $row->badge_color = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            } elseif ($row->status_judul === 'Disetujui Dospem') {
-                $row->status_progres = 'Disetujui Dospem (Menunggu Verifikasi Gugus TA)';
-                $row->badge_color = 'bg-indigo-50 text-indigo-700 border-indigo-200';
             } elseif (in_array($row->status_judul, ['Revisi', 'Ditolak', 'Ditolak Dospem', 'Ditolak Gugus TA'])) {
                 $row->status_progres = 'Revisi / Ditolak';
                 $row->badge_color = 'bg-rose-50 text-rose-700 border-rose-200';
             } else {
-                $row->status_progres = $row->status_judul ?? 'Menunggu Dospem';
-                $row->badge_color = 'bg-blue-50 text-blue-700 border-blue-200';
+                $row->status_progres = 'Menunggu Review';
+                $row->badge_color = 'bg-amber-50 text-amber-700 border-amber-200';
             }
+
+            $row->tgl_pengajuan_fmt = $row->tanggal_pengajuan
+                ? Carbon::parse($row->tanggal_pengajuan)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y')
+                : null;
+
+            $row->tgl_status_fmt = $row->tanggal_update
+                ? Carbon::parse($row->tanggal_update)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y')
+                : null;
 
             return $row;
         });
 
         $listTopik = DB::table('bank_topiks')->orderBy('kode_topik')->pluck('nama_topik');
-        $listTahun = DB::table('pengajuan_topiks')
+        $listTahun = DB::table('pengajuan_juduls')
             ->selectRaw('YEAR(created_at) as tahun')
             ->whereNotNull('created_at')
             ->distinct()
@@ -247,12 +257,24 @@ class DashboardController extends Controller
                 'Dosen Pembimbing',
                 'NIP Dosen',
                 'Judul Tugas Akhir',
+                'Tanggal Pengajuan Judul',
                 'Status Validasi',
+                'Tanggal Pembaruan Status',
             ], ';');
 
             foreach ($data as $index => $row) {
                 $statusText = $row->status_judul
                     ?? ($row->nama_dospem ? 'Belum Ajukan Judul' : ($row->nama_topik ? 'Menunggu Plotting' : 'Belum Pilih Topik'));
+
+                $tglAjukan = $row->tanggal_pengajuan
+                    ? Carbon::parse($row->tanggal_pengajuan)->format('d/m/Y H:i')
+                    : '-';
+
+                $tglStatus = $row->tanggal_update
+                    ? Carbon::parse($row->tanggal_update)->format('d/m/Y H:i')
+                    : ($row->tanggal_ploting
+                        ? Carbon::parse($row->tanggal_ploting)->format('d/m/Y H:i')
+                        : ($row->tanggal_topik ? Carbon::parse($row->tanggal_topik)->format('d/m/Y H:i') : '-'));
 
                 fputcsv($file, [
                     $index + 1,
@@ -264,7 +286,9 @@ class DashboardController extends Controller
                     $row->nama_dospem ?? 'Belum Diploting',
                     $row->nip_dospem ?? '-',
                     $row->judul_ta ?? 'Belum Mengajukan Judul',
+                    $tglAjukan,
                     $statusText,
+                    $tglStatus,
                 ], ';');
             }
 

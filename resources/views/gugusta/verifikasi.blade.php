@@ -443,6 +443,19 @@
                                                     class="inline-block px-2 py-0.5 text-[10px] font-medium text-emerald-700 bg-emerald-50/70 border border-emerald-200/70 rounded-md">
                                                     ✓ ACC Dospem
                                                 </span>
+                                                @if (!empty($item->created_at))
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-slate-500 bg-slate-50 border border-slate-200/70 rounded-md">
+                                                        <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none"
+                                                            stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                        </svg>
+                                                        Diajukan:
+                                                        {{ \Carbon\Carbon::parse($item->created_at)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                                    </span>
+                                                @endif
                                                 @if ($mhsId)
                                                     <a href="{{ route('gugus.ahp.index', ['mahasiswa_id' => $mhsId]) }}"
                                                         class="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-md text-[10px] font-bold transition-colors">
@@ -450,7 +463,6 @@
                                                     </a>
                                                 @endif
                                             </div>
-
                                             <!-- Daftar Tag Teknologi / Spesifikasi -->
                                             @if (count($tags) > 0)
                                                 <div class="mt-2.5 flex flex-wrap gap-1.5">

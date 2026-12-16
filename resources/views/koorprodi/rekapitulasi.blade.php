@@ -39,7 +39,7 @@
         <!-- FILTER PENCARIAN -->
         <div class="no-print bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <form method="GET" action="{{ route('koorprodi.rekapitulasi') }}"
-                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                 <div class="lg:col-span-2">
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Cari Mahasiswa / Judul / Dospem</label>
                     <input type="text" name="search" value="{{ request('search') }}"
@@ -48,23 +48,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Status Progres</label>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Status</label>
                     <select name="status"
                         class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 bg-white">
                         <option value="">Semua Status</option>
-                        <option value="belum_topik" {{ request('status') == 'belum_topik' ? 'selected' : '' }}>Belum Pilih
-                            Topik</option>
-                        <option value="menunggu_ploting" {{ request('status') == 'menunggu_ploting' ? 'selected' : '' }}>
-                            Menunggu Plotting</option>
-                        <option value="menunggu_judul" {{ request('status') == 'menunggu_judul' ? 'selected' : '' }}>Belum
-                            Ajukan Judul</option>
-                        <option value="menunggu_dospem" {{ request('status') == 'menunggu_dospem' ? 'selected' : '' }}>
-                            Menunggu Validasi Dospem</option>
+                        <option value="sah" {{ request('status') == 'sah' ? 'selected' : '' }}>Sah / ACC Final</option>
+                        <option value="review" {{ request('status') == 'review' ? 'selected' : '' }}>Menunggu Review
+                        </option>
                         <option value="revisi" {{ request('status') == 'revisi' ? 'selected' : '' }}>Revisi / Ditolak
                         </option>
-                        <option value="disetujui_dospem" {{ request('status') == 'disetujui_dospem' ? 'selected' : '' }}>
-                            Disetujui Dospem</option>
-                        <option value="sah" {{ request('status') == 'sah' ? 'selected' : '' }}>Sah / ACC Final</option>
                     </select>
                 </div>
 
@@ -81,12 +73,29 @@
                     </select>
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Urutkan Data</label>
+                    <select name="sort"
+                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 bg-white">
+                        <option value="terbaru" {{ request('sort', 'terbaru') == 'terbaru' ? 'selected' : '' }}>Terbaru
+                            Diperbarui</option>
+                        <option value="nim_asc" {{ request('sort') == 'nim_asc' ? 'selected' : '' }}>NIM (Terkecil -
+                            Terbesar)</option>
+                        <option value="nim_desc" {{ request('sort') == 'nim_desc' ? 'selected' : '' }}>NIM (Terbesar -
+                            Terkecil)</option>
+                        <option value="nama_asc" {{ request('sort') == 'nama_asc' ? 'selected' : '' }}>Nama Mahasiswa (A -
+                            Z)</option>
+                        <option value="nama_desc" {{ request('sort') == 'nama_desc' ? 'selected' : '' }}>Nama Mahasiswa (Z
+                            - A)</option>
+                    </select>
+                </div>
+
                 <div class="flex items-end gap-2">
                     <button type="submit"
                         class="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition cursor-pointer">
                         Terapkan
                     </button>
-                    @if (request()->hasAny(['search', 'status', 'topik', 'tahun']))
+                    @if (request()->hasAny(['search', 'status', 'topik', 'tahun', 'sort']))
                         <a href="{{ route('koorprodi.rekapitulasi') }}"
                             class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition">
                             Reset
@@ -99,9 +108,9 @@
         <!-- TABEL REKAPITULASI MAHASISWA -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-800">Daftar Progres Mahasiswa Tugas Akhir</h3>
+                <h3 class="text-sm font-bold text-slate-800">Daftar Pengajuan Judul Tugas Akhir</h3>
                 <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
-                    Menampilkan {{ $rekapList->count() }} Mahasiswa
+                    Menampilkan {{ $rekapList->count() }} Pengajuan
                 </span>
             </div>
 
@@ -134,7 +143,7 @@
                                         </span>
                                         <div class="font-medium text-slate-700">{{ $mhs->nama_topik }}</div>
                                     @else
-                                        <span class="text-slate-400 italic">Belum memilih topik</span>
+                                        <span class="text-slate-400 italic">-</span>
                                     @endif
                                 </td>
                                 <td class="py-3.5 px-4 max-w-xs">
@@ -142,8 +151,19 @@
                                         <p class="font-semibold text-slate-800 line-clamp-2" title="{{ $mhs->judul_ta }}">
                                             {{ $mhs->judul_ta }}
                                         </p>
+                                        @if (!empty($mhs->tgl_pengajuan_fmt))
+                                            <div
+                                                class="mt-1 inline-flex items-center gap-1 text-[10px] text-slate-500 font-medium">
+                                                <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none"
+                                                    stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                <span>Diajukan: {{ $mhs->tgl_pengajuan_fmt }}</span>
+                                            </div>
+                                        @endif
                                     @else
-                                        <span class="text-slate-400 italic">Belum mengajukan judul</span>
+                                        <span class="text-slate-400 italic">-</span>
                                     @endif
                                 </td>
                                 <td class="py-3.5 px-4">
@@ -160,12 +180,17 @@
                                         class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-bold {{ $mhs->badge_color }}">
                                         {{ $mhs->status_progres }}
                                     </span>
+                                    @if (!empty($mhs->tgl_status_fmt))
+                                        <div class="text-[10px] text-slate-400 mt-1 pl-1">
+                                            Update: {{ $mhs->tgl_status_fmt }}
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" class="py-10 text-center text-slate-400">
-                                    Tidak ada data mahasiswa yang sesuai dengan filter.
+                                    Belum ada data pengajuan judul yang sesuai dengan filter.
                                 </td>
                             </tr>
                         @endforelse

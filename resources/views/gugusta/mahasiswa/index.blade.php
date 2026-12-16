@@ -19,7 +19,7 @@
 
             <!-- TOP NAVBAR -->
             <header
-                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0 gap-3">
+                class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20 shrink-0 gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <!-- Tombol Hamburger khusus HP -->
                     <button type="button" id="openGugusSidebar" aria-label="Buka Menu"
@@ -89,7 +89,56 @@
             <!-- PAGE CONTENT -->
             <main class="p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
-                <!-- NOTIFIKASI -->
+                <!-- 1. BANNER HEADER (SELALU DI POSISI PALING ATAS) -->
+                <div
+                    class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5 mb-1">
+                            <h3 class="text-base font-bold">Kelola Data Mahasiswa</h3>
+                            <span
+                                class="px-2.5 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700">
+                                Modul Gugus TA
+                            </span>
+                        </div>
+                        <p class="text-slate-300 text-xs">Pusat manajemen akun, impor massal CSV, verifikasi akses
+                            masuk,
+                            dan pemantauan status akademik mahasiswa Tugas Akhir</p>
+                    </div>
+
+                    <!-- Global Actions: Import CSV & Bersihkan Semua -->
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
+                        <form action="/gugus-ta/mahasiswa/import" method="POST" enctype="multipart/form-data"
+                            class="flex items-center justify-between sm:justify-start gap-2 bg-slate-800/90 p-1.5 border border-slate-700 rounded-xl w-full sm:w-auto">
+                            @csrf
+                            <input type="file" name="file_excel" accept=".csv" required
+                                class="text-[11px] text-slate-300 min-w-0 flex-1 sm:max-w-[185px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer">
+                            <button type="submit"
+                                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                Import CSV
+                            </button>
+                        </form>
+
+                        <form action="/gugus-ta/mahasiswa-delete-all" method="POST" class="w-full sm:w-auto"
+                            onsubmit="return confirm('Yakin ingin menghapus SELURUH data mahasiswa?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                class="w-full sm:w-auto justify-center px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-600 border border-rose-800/70 hover:border-rose-600 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Bersihkan Semua
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- NOTIFIKASI FLASH MESSAGE -->
                 @if ($errors->any())
                     <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs shadow-xs">
                         <div class="flex items-center gap-2 font-bold mb-1">
@@ -132,76 +181,101 @@
                     </div>
                 @endif
 
-                <!-- KOTAK ANTREAN VERIFIKASI MAHASISWA BARU (LAPISAN 2) -->
+                <!-- 2. ANTREAN VERIFIKASI AKSES MAHASISWA (ACTIONABLE INBOX) -->
                 @if (isset($mahasiswaPending) && $mahasiswaPending->count() > 0)
-                    <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex items-start sm:items-center gap-2.5">
-                                <span
-                                    class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0 mt-0.5 sm:mt-0">
+                    <div
+                        class="bg-white border border-amber-300/90 rounded-2xl shadow-sm overflow-hidden ring-4 ring-amber-500/10">
+                        <!-- Header Antrean -->
+                        <div
+                            class="px-5 py-4 bg-gradient-to-r from-amber-50 via-amber-50/70 to-white border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start sm:items-center gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
                                     {{ $mahasiswaPending->count() }}
-                                </span>
+                                </div>
                                 <div>
-                                    <h4 class="text-sm font-bold text-amber-950">Antrean Verifikasi Kelayakan 4
-                                        Semester</h4>
-                                    <p class="text-xs text-amber-800">
-                                        Mahasiswa berikut lolos filter angkatan NIM (&ge; 2 tahun studi) dan menunggu
-                                        persetujuan Gugus TA untuk masuk ke sistem.
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="text-sm font-bold text-slate-900">Antrean Verifikasi Kelayakan 4
+                                            Semester</h4>
+                                        <span
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300/70 text-[10px] font-bold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                            Perlu Persetujuan
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-0.5">
+                                        Mahasiswa berikut lolos validasi angkatan NIM (&ge; 2 tahun studi) saat login
+                                        Google kampus dan menunggu persetujuan masuk.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-xl border border-amber-200 overflow-x-auto">
+                        <!-- Tabel Antrean Scrollable -->
+                        <div class="overflow-x-auto max-h-80 overflow-y-auto">
                             <table class="w-full text-left border-collapse text-xs">
-                                <thead>
+                                <thead class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
                                     <tr
-                                        class="bg-amber-100/60 text-amber-900 text-[11px] font-bold uppercase tracking-wider border-b border-amber-200 whitespace-nowrap">
-                                        <th class="py-2.5 px-4">Mahasiswa</th>
-                                        <th class="py-2.5 px-4">NIM</th>
-                                        <th class="py-2.5 px-4">Est. Angkatan</th>
-                                        <th class="py-2.5 px-4">Waktu Login</th>
-                                        <th class="py-2.5 px-4 text-right">Keputusan Gugus TA</th>
+                                        class="text-slate-500 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
+                                        <th class="py-3 px-5">Identitas Mahasiswa</th>
+                                        <th class="py-3 px-4">NIM</th>
+                                        <th class="py-3 px-4">Angkatan</th>
+                                        <th class="py-3 px-4">Waktu Pengajuan</th>
+                                        <th class="py-3 px-5 text-right">Keputusan Gugus TA</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-amber-100">
+                                <tbody class="divide-y divide-slate-100">
                                     @foreach ($mahasiswaPending as $pending)
                                         @php
                                             $estAngkatan =
                                                 !empty($pending->nim) && strlen($pending->nim) >= 2
                                                     ? '20' . substr($pending->nim, 0, 2)
                                                     : '-';
+                                            $waktuLogin = $pending->created_at
+                                                ? \Carbon\Carbon::parse($pending->created_at)
+                                                    ->locale('id')
+                                                    ->diffForHumans()
+                                                : '-';
                                         @endphp
-                                        <tr class="hover:bg-amber-50/40 whitespace-nowrap">
-                                            <td class="py-3 px-4">
-                                                <div class="font-bold text-slate-900">{{ $pending->nama }}</div>
-                                                <div class="text-[11px] text-slate-500">{{ $pending->email }}</div>
+                                        <tr class="hover:bg-amber-50/40 transition-colors whitespace-nowrap">
+                                            <td class="py-3.5 px-5">
+                                                <div class="flex items-center gap-3">
+                                                    <div
+                                                        class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold flex items-center justify-center text-[11px] tracking-wider shrink-0">
+                                                        {{ strtoupper(substr($pending->nama, 0, 2)) }}
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-bold text-slate-900">{{ $pending->nama }}
+                                                        </div>
+                                                        <div class="text-[11px] text-slate-500">{{ $pending->email }}
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td class="py-3 px-4 font-mono font-semibold text-slate-800">
+                                            <td class="py-3.5 px-4 font-mono font-semibold text-slate-800">
                                                 {{ $pending->nim ?? '-' }}
                                             </td>
-                                            <td class="py-3 px-4">
+                                            <td class="py-3.5 px-4">
                                                 <span
-                                                    class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[11px]">
+                                                    class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 font-semibold text-[11px]">
                                                     Angkatan {{ $estAngkatan }}
                                                 </span>
                                             </td>
-                                            <td class="py-3 px-4 text-slate-500">
-                                                {{ $pending->created_at ? $pending->created_at->diffForHumans() : '-' }}
+                                            <td class="py-3.5 px-4 text-slate-500 text-[11px]">
+                                                {{ $waktuLogin }}
                                             </td>
-                                            <td class="py-3 px-4">
+                                            <td class="py-3.5 px-5">
                                                 <div class="flex items-center justify-end gap-2">
-                                                    <!-- Tombol ACC -->
+                                                    <!-- Tombol ACC (Langsung 1 Klik Tanpa Dialog Browser) -->
                                                     <form action="{{ route('gugusta.mahasiswa.acc', $pending->id) }}"
-                                                        method="POST"
-                                                        onsubmit="return confirm('ACC mahasiswa {{ addslashes($pending->nama) }} agar bisa masuk ke sistem pengajuan TA?')">
+                                                        method="POST">
                                                         @csrf
                                                         <button type="submit"
-                                                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs">
+                                                            class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs">
                                                             <svg class="w-3.5 h-3.5" fill="none"
                                                                 stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    stroke-width="2" d="M5 13l4 4L19 7" />
+                                                                    stroke-width="2.2" d="M5 13l4 4L19 7" />
                                                             </svg>
                                                             ACC Masuk
                                                         </button>
@@ -210,7 +284,7 @@
                                                     <!-- Tombol Tolak -->
                                                     <button type="button"
                                                         onclick="openTolakVerifikasiModal('{{ $pending->id }}', '{{ addslashes($pending->nama) }}', '{{ $pending->nim }}')"
-                                                        class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
+                                                        class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
                                                             viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -228,54 +302,6 @@
                     </div>
                 @endif
 
-                <!-- BANNER HEADER -->
-                <div
-                    class="bg-[#0F172A] rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2.5 mb-1">
-                            <h3 class="text-base font-bold">Kelola Data Mahasiswa</h3>
-                            <span
-                                class="px-2.5 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700">
-                                Modul Gugus TA
-                            </span>
-                        </div>
-                        <p class="text-slate-300 text-xs">Pusat manajemen akun, impor massal CSV, dan pemantauan status
-                            akademik mahasiswa Tugas Akhir</p>
-                    </div>
-
-                    <!-- Global Actions: Import CSV & Bersihkan Semua -->
-                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
-                        <form action="/gugus-ta/mahasiswa/import" method="POST" enctype="multipart/form-data"
-                            class="flex items-center justify-between sm:justify-start gap-2 bg-slate-800/90 p-1.5 border border-slate-700 rounded-xl w-full sm:w-auto">
-                            @csrf
-                            <input type="file" name="file_excel" accept=".csv" required
-                                class="text-[11px] text-slate-300 min-w-0 flex-1 sm:max-w-[185px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer">
-                            <button type="submit"
-                                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                </svg>
-                                Import CSV
-                            </button>
-                        </form>
-
-                        <form action="/gugus-ta/mahasiswa-delete-all" method="POST" class="w-full sm:w-auto"
-                            onsubmit="return confirm('Yakin ingin menghapus SELURUH data mahasiswa?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="w-full sm:w-auto justify-center px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-600 border border-rose-800/70 hover:border-rose-600 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                Bersihkan Semua
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
                 @php
                     $mhsCollection = collect($mahasiswa ?? []);
                     $statTotal = $totalMahasiswa ?? $mhsCollection->count();
@@ -288,7 +314,7 @@
                     $activeStatus = request('status_aktif', '');
                 @endphp
 
-                <!-- 3 STAT OVERVIEW CARDS (CLICKABLE FILTER) -->
+                <!-- 3. STAT OVERVIEW CARDS (CLICKABLE FILTER) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <!-- Total Mahasiswa -->
                     <a href="{{ url('/gugus-ta/mahasiswa') . (request()->except('status_aktif', 'veteran', 'page') ? '?' . http_build_query(request()->except('status_aktif', 'veteran', 'page')) : '') }}"
@@ -341,7 +367,7 @@
                     </a>
                 </div>
 
-                <!-- CARD FORM TAMBAH MANUAL & TABEL -->
+                <!-- 4. CARD FORM TAMBAH MANUAL & TABEL -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
                     <!-- Kolom Kiri: Form Tambah Manual -->

@@ -34,7 +34,8 @@
         <!-- Form Login Kanan / Bawah -->
         <div class="w-full md:w-1/2 p-6 sm:p-8 md:p-12 flex flex-col justify-center">
             <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-1">Masuk ke Akun Anda</h3>
-            <p class="text-slate-400 text-xs sm:text-sm mb-5 md:mb-6">Silahkan Login untuk melanjutkan</p>
+            <p class="text-slate-400 text-xs sm:text-sm mb-5 md:mb-6">Silakan masuk sesuai akun kampus Anda untuk
+                melanjutkan</p>
 
             @if ($errors->any())
                 <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl font-medium">
@@ -51,9 +52,10 @@
             <form action="{{ route('login.post') }}" method="POST" autocomplete="off" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5 sm:mb-2">Email atau NIP</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5 sm:mb-2">NIP atau Email
+                        Dosen</label>
                     <input type="text" name="email" value="{{ old('email') }}" required autocomplete="username"
-                        placeholder="Masukkan Email kampus atau NIP Dosen"
+                        placeholder="Masukkan NIP atau email kampus dosen"
                         class="w-full px-4 py-3 rounded-xl bg-[#EFF6FF] border border-blue-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm text-slate-800 transition">
                 </div>
 
@@ -97,13 +99,13 @@
                 </button>
             </form>
 
-            <!-- Separator Atau -->
+            <!-- Separator -->
             <div class="relative my-4">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-slate-200"></div>
                 </div>
                 <div class="relative flex justify-center text-[10px] uppercase">
-                    <span class="bg-white px-2 text-slate-400 font-bold">Atau</span>
+                    <span class="bg-white px-2 text-slate-400 font-bold">Atau Masuk dengan Google</span>
                 </div>
             </div>
 
@@ -122,6 +124,15 @@
                 </svg>
                 <span>Lanjut dengan Google</span>
             </a>
+
+            <!-- Panduan Singkat Mahasiswa -->
+            <div class="mt-3 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-center">
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                    <span class="font-bold text-slate-800">Khusus Mahasiswa:</span> Langsung tekan tombol <span
+                        class="font-semibold text-blue-600">Lanjut dengan Google</span> di atas menggunakan akun email
+                    kampus Politala (tanpa perlu mengisi password).
+                </p>
+            </div>
         </div>
     </div>
 

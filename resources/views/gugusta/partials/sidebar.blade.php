@@ -3,19 +3,21 @@
 
 <!-- SIDEBAR GUGUS TA (DRAWER DI HP, STICKY DI DESKTOP) -->
 <aside id="gugusSidebar"
-    class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:static w-64 bg-[#0b132b] text-white flex flex-col justify-between p-4 border-r border-slate-800/50 shrink-0 z-50 transition-transform duration-200 ease-in-out overflow-y-auto">
+    class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:static w-[250px] md:w-[245px] min-w-[245px] bg-[#0f172a] text-white flex flex-col justify-between border-r border-slate-800/50 shrink-0 z-50 transition-transform duration-200 ease-in-out overflow-y-auto">
     <div>
-        <!-- Logo & Brand -->
-        <div class="flex items-center justify-between px-3 py-4 mb-4">
-            <div class="flex items-center gap-3">
-                <div class="text-white">
-                    <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-xl font-black tracking-wide text-white leading-none">SIPETA</h1>
-                    <p class="text-xs text-slate-400 mt-1 font-medium">Tugas Akhir Politala</p>
+        <!-- Logo & Brand (Sama dengan Koorprodi) -->
+        <div
+            class="min-h-[85px] md:min-h-[100px] px-[22px] py-[18px] flex items-center justify-between gap-[10px] border-b border-white/[0.08] mb-3">
+            <div class="flex items-center gap-[10px]">
+                <svg class="w-[36px] h-[36px] shrink-0 text-white" fill="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L1 7.5L12 13L21 8.5V15H23V7.5L12 2Z" />
+                    <path d="M4 11.2V16C4 17.8 7.6 20.2 12 20.2C16.4 20.2 20 17.8 20 16V11.2L12 15.5L4 11.2Z" />
+                </svg>
+                <div class="flex flex-col">
+                    <h1 class="m-0 text-[20px] leading-[1.2] font-extrabold tracking-[0.3px] text-white">SIPETA</h1>
+                    <p class="mt-[3px] mb-0 text-[11px] font-medium text-[#cbd5e1] whitespace-nowrap">Tugas Akhir
+                        Politala</p>
                 </div>
             </div>
 
@@ -32,7 +34,7 @@
         @endphp
 
         <!-- Navigation Menu -->
-        <nav class="space-y-1.5">
+        <nav class="space-y-1.5 px-3">
             <!-- Dashboard -->
             <a href="{{ route('gugusta.dashboard') }}"
                 class="flex items-center gap-3 px-4 py-3 text-sm rounded-2xl transition-all {{ request()->routeIs('gugusta.dashboard') ? $activeClass : $normalClass }}">

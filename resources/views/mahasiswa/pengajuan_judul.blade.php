@@ -270,12 +270,26 @@
 
                     <!-- Isi Ringkasan -->
                     <div class="p-6 md:p-8 space-y-6">
+
                         <!-- Judul Highlight -->
                         <div
                             class="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200/80">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
-                                Judul Tugas Akhir Diajukan
-                            </span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Judul Tugas Akhir Diajukan
+                                </span>
+                                @if (!empty($pengajuanJudul->created_at))
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        Diajukan:
+                                        {{ \Carbon\Carbon::parse($pengajuanJudul->created_at)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                    </span>
+                                @endif
+                            </div>
                             <h2 class="text-base md:text-lg font-extrabold text-slate-900 leading-snug">
                                 "{{ $pengajuanJudul->judul_ta }}"
                             </h2>
@@ -367,6 +381,7 @@
                         <div
                             class="space-y-4 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
                             <!-- STEP 1: PENGAJUAN TERKIRIM -->
+                            <!-- STEP 1: PENGAJUAN TERKIRIM -->
                             <div class="relative flex items-start gap-3.5">
                                 <div
                                     class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0 z-10 shadow-xs">
@@ -374,8 +389,16 @@
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-slate-800">1. Pengajuan Judul Terkirim</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Draft judul & spesifikasi tersimpan di
-                                        sistem.</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">
+                                        @if (!empty($pengajuanJudul->created_at))
+                                            Terkirim pada
+                                            <span class="font-semibold text-slate-600">
+                                                {{ \Carbon\Carbon::parse($pengajuanJudul->created_at)->timezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                            </span>.
+                                        @else
+                                            Draft judul &amp; spesifikasi tersimpan di sistem.
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
 

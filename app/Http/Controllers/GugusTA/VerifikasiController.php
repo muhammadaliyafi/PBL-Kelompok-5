@@ -93,6 +93,7 @@ class VerifikasiController extends Controller
             'listIntegrasi'
         ));
     }
+
     public function prosesVerifikasi(Request $request, $id)
     {
         $request->validate([
@@ -111,6 +112,8 @@ class VerifikasiController extends Controller
                 ->with('error', 'Data pengajuan judul tidak ditemukan.');
         }
 
+        $nimMahasiswa = trim((string) ($pengajuan->nim_mahasiswa ?? ''));
+
         if ($request->aksi === 'setujui') {
             $updateData = [
                 'status'     => 'Disetujui',
@@ -124,24 +127,33 @@ class VerifikasiController extends Controller
 
             DB::table('pengajuan_juduls')->where('id', $id)->update($updateData);
 
-            // Masukkan otomatis ke arsip_juduls jika belum ada
-            if (!DB::table('arsip_juduls')->where('judul', $pengajuan->judul_ta)->exists()) {
-                $arsipData = [
-                    'judul'      => $pengajuan->judul_ta,
-                    'nim'        => $pengajuan->nim_mahasiswa ?? '-',
-                    'tahun'      => date('Y'),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-                if (Schema::hasColumn('arsip_juduls', 'nama')) {
-                    $arsipData['nama'] = $pengajuan->nama_mahasiswa;
-                } elseif (Schema::hasColumn('arsip_juduls', 'penulis')) {
-                    $arsipData['penulis'] = $pengajuan->nama_mahasiswa;
-                }
-                if (Schema::hasColumn('arsip_juduls', 'topik')) {
-                    $arsipData['topik'] = $pengajuan->nama_topik ?? 'Umum';
-                }
+            // Kunci 1 NIM = 1 Arsip Judul (timpa jika NIM sudah pernah terarsip)
+            $arsipData = [
+                'judul'      => $pengajuan->judul_ta,
+                'tahun'      => date('Y'),
+                'updated_at' => now(),
+            ];
+            if (Schema::hasColumn('arsip_juduls', 'nama')) {
+                $arsipData['nama'] = $pengajuan->nama_mahasiswa;
+            } elseif (Schema::hasColumn('arsip_juduls', 'penulis')) {
+                $arsipData['penulis'] = $pengajuan->nama_mahasiswa;
+            }
+            if (Schema::hasColumn('arsip_juduls', 'topik')) {
+                $arsipData['topik'] = $pengajuan->nama_topik ?? 'Umum';
+            }
 
+            if ($nimMahasiswa !== '' && $nimMahasiswa !== '-') {
+                $existingArsip = DB::table('arsip_juduls')->where('nim', $nimMahasiswa)->first();
+                if ($existingArsip) {
+                    DB::table('arsip_juduls')->where('id', $existingArsip->id)->update($arsipData);
+                } else {
+                    $arsipData['nim']        = $nimMahasiswa;
+                    $arsipData['created_at'] = now();
+                    DB::table('arsip_juduls')->insert($arsipData);
+                }
+            } elseif (!DB::table('arsip_juduls')->where('judul', $pengajuan->judul_ta)->exists()) {
+                $arsipData['nim']        = '-';
+                $arsipData['created_at'] = now();
                 DB::table('arsip_juduls')->insert($arsipData);
             }
 
@@ -160,6 +172,11 @@ class VerifikasiController extends Controller
         }
 
         DB::table('pengajuan_juduls')->where('id', $id)->update($rejectData);
+
+        // Jika sebelumnya sempat terarsip lalu dibatalkan/ditolak Gugus TA, hapus dari arsip
+        if ($nimMahasiswa !== '' && $nimMahasiswa !== '-') {
+            DB::table('arsip_juduls')->where('nim', $nimMahasiswa)->delete();
+        }
 
         return redirect()->route('gugusta.verifikasi')
             ->with('success', 'Pengajuan judul ditolak/dikembalikan ke mahasiswa dengan catatan revisi.');

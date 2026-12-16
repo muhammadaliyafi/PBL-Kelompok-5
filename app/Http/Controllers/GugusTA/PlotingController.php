@@ -12,34 +12,60 @@ class PlotingController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil HANYA mahasiswa yang SUDAH mengajukan topik dan BELUM punya ploting aktif
+        $sudahDiplotingIds = Ploting::pluck('mahasiswa_id');
+
+        // Dropdown: hanya mahasiswa yang SUDAH mengajukan topik & BELUM diploting
         $mahasiswas = User::where('role', 'mahasiswa')
             ->whereHas('pengajuanTopik')
+            ->whereNotIn('id', $sudahDiplotingIds)
+            ->with('pengajuanTopik')
             ->get();
+
         $dosens = User::where('role', 'dosen')->get();
 
-        // Ambil data ploting beserta relasi mahasiswa & dosen
-        $query = Ploting::with(['mahasiswa', 'dospem']);
+        // Statistik keseluruhan (tetap menghitung data riil termasuk yang sudah ACC Final)
+        $totalSudahDiploting = $sudahDiplotingIds->unique()->count();
+        $totalBelumDiploting = $mahasiswas->count();
+        $totalDospemTerlibat = Ploting::whereNotNull('dospem_id')->distinct('dospem_id')->count('dospem_id');
+
+        // Daftar tampil di tabel: hanya ploting aktif yang judulnya BELUM ACC Final / Disetujui Gugus TA
+        $sudahSahUserIds = DB::table('pengajuan_juduls')
+            ->whereIn('status', ['ACC Final', 'Disetujui', 'Disetujui Gugus TA'])
+            ->pluck('user_id');
+
+        $query = Ploting::with(['mahasiswa.pengajuanTopik', 'dospem'])
+            ->whereNotIn('mahasiswa_id', $sudahSahUserIds);
 
         // Fitur Cari
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('mahasiswa', function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('nim', 'like', "%{$search}%");
-            })->orWhereHas('dospem', function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('nip', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('mahasiswa', function ($sub) use ($search) {
+                    $sub->where('nama', 'like', "%{$search}%")
+                        ->orWhere('nim', 'like', "%{$search}%");
+                })->orWhereHas('dospem', function ($sub) use ($search) {
+                    $sub->where('nama', 'like', "%{$search}%")
+                        ->orWhere('nip', 'like', "%{$search}%");
+                });
             });
         }
 
         $plotings = $query->latest()->get();
 
+        $viewData = compact(
+            'mahasiswas',
+            'dosens',
+            'plotings',
+            'totalSudahDiploting',
+            'totalBelumDiploting',
+            'totalDospemTerlibat'
+        );
+
         if (view()->exists('gugusta.ploting.index')) {
-            return view('gugusta.ploting.index', compact('mahasiswas', 'dosens', 'plotings'));
+            return view('gugusta.ploting.index', $viewData);
         }
 
-        return view('gugusta.ploting', compact('mahasiswas', 'dosens', 'plotings'));
+        return view('gugusta.ploting', $viewData);
     }
 
     public function store(Request $request)
