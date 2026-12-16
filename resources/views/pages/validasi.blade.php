@@ -358,10 +358,23 @@
                 <form id="formKeputusanPanel" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-800 mb-1.5">
+                        <label for="panelCatatan" class="block text-xs font-bold text-slate-800 mb-1.5">
                             Catatan Evaluasi / Arahan Revisi
                             <span class="text-slate-400 font-normal">(Wajib diisi jika Revisi atau Tolak)</span>
                         </label>
+
+                        <!-- PERINGATAN VALIDASI DI DALAM POP-UP -->
+                        <div id="alertCatatanPopUp"
+                            class="hidden mb-2.5 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-[11px] font-semibold flex items-center gap-2">
+                            <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor"
+                                stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <span id="alertCatatanText">Catatan evaluasi wajib diisi terlebih dahulu sebelum memilih
+                                Revisi atau Tolak Judul.</span>
+                        </div>
+
                         <textarea name="catatan" id="panelCatatan" rows="3"
                             placeholder="Tuliskan catatan pengoreksian atau arahan perbaikan untuk mahasiswa..."
                             class="w-full px-3.5 py-2.5 text-xs bg-slate-50/60 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition"></textarea>
@@ -385,168 +398,215 @@
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </div>
 
-    <!-- MODAL GANTI ROLE -->
-    <div id="modalRole" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-5">
-        <div id="modalOverlay" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[3px]"></div>
+                <!-- MODAL GANTI ROLE -->
+                <div id="modalRole" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-5">
+                    <div id="modalOverlay" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[3px]"></div>
 
-        <div class="relative w-full max-w-[400px] p-6 bg-white rounded-2xl shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-[17px] font-bold text-slate-800">Pilih Hak Akses</h3>
-                <button type="button" id="closeModalRole"
-                    class="text-2xl leading-none text-slate-400 hover:text-rose-600 cursor-pointer">&times;</button>
-            </div>
-
-            <div class="flex flex-col gap-3">
-                @if ($punyaGugusTA)
-                    <a href="{{ url('/gugus-ta/dashboard') }}"
-                        class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
-                                AG</div>
-                            <div>
-                                <div class="text-[13px] font-bold text-slate-700">Admin Gugus TA</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">Pusat Kendali Sistem</div>
-                            </div>
+                    <div
+                        class="relative w-full max-w-[400px] p-6 bg-white rounded-2xl shadow-2xl border border-slate-100">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="text-[17px] font-bold text-slate-800">Pilih Hak Akses</h3>
+                            <button type="button" id="closeModalRole"
+                                class="text-2xl leading-none text-slate-400 hover:text-rose-600 cursor-pointer">&times;</button>
                         </div>
-                    </a>
-                @endif
 
-                <div class="flex items-center justify-between p-3.5 bg-blue-50 border-2 border-blue-600 rounded-xl">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
-                            DP</div>
-                        <div>
-                            <div class="text-[13px] font-bold text-blue-800">Dosen Pembimbing</div>
-                            <div class="text-[10px] text-blue-600 mt-0.5">Sedang Aktif</div>
+                        <div class="flex flex-col gap-3">
+                            @if ($punyaGugusTA)
+                                <a href="{{ url('/gugus-ta/dashboard') }}"
+                                    class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+                                            AG</div>
+                                        <div>
+                                            <div class="text-[13px] font-bold text-slate-700">Admin Gugus TA</div>
+                                            <div class="text-[10px] text-slate-400 mt-0.5">Pusat Kendali Sistem</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            @endif
+
+                            <div
+                                class="flex items-center justify-between p-3.5 bg-blue-50 border-2 border-blue-600 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                                        DP</div>
+                                    <div>
+                                        <div class="text-[13px] font-bold text-blue-800">Dosen Pembimbing</div>
+                                        <div class="text-[10px] text-blue-600 mt-0.5">Sedang Aktif</div>
+                                    </div>
+                                </div>
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+
+                            @if ($punyaKoorprodi)
+                                <a href="{{ url('/koorprodi/dashboard') }}"
+                                    class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+                                            KP</div>
+                                        <div>
+                                            <div class="text-[13px] font-bold text-slate-700">Koordinator Prodi</div>
+                                            <div class="text-[10px] text-slate-400 mt-0.5">Akses Penuh Akademik</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            @endif
                         </div>
                     </div>
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
                 </div>
 
-                @if ($punyaKoorprodi)
-                    <a href="{{ url('/koorprodi/dashboard') }}"
-                        class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-blue-300 transition">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
-                                KP</div>
-                            <div>
-                                <div class="text-[13px] font-bold text-slate-700">Koordinator Prodi</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">Akses Penuh Akademik</div>
-                            </div>
-                        </div>
-                    </a>
-                @endif
-            </div>
-        </div>
-    </div>
+                <script>
+                    // DRAWER SIDEBAR MOBILE
+                    const mobileSidebar = document.getElementById('mobileSidebar');
+                    const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
+                    const openMobileSidebar = document.getElementById('openMobileSidebar');
+                    const closeMobileSidebar = document.getElementById('closeMobileSidebar');
 
-    <script>
-        // DRAWER SIDEBAR MOBILE
-        const mobileSidebar = document.getElementById('mobileSidebar');
-        const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
-        const openMobileSidebar = document.getElementById('openMobileSidebar');
-        const closeMobileSidebar = document.getElementById('closeMobileSidebar');
+                    function bukaSidebarMobile() {
+                        if (mobileSidebar) mobileSidebar.classList.remove('-translate-x-full');
+                        if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.remove('hidden');
+                    }
 
-        function bukaSidebarMobile() {
-            if (mobileSidebar) mobileSidebar.classList.remove('-translate-x-full');
-            if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.remove('hidden');
-        }
+                    function tutupSidebarMobile() {
+                        if (mobileSidebar) mobileSidebar.classList.add('-translate-x-full');
+                        if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.add('hidden');
+                    }
 
-        function tutupSidebarMobile() {
-            if (mobileSidebar) mobileSidebar.classList.add('-translate-x-full');
-            if (mobileSidebarBackdrop) mobileSidebarBackdrop.classList.add('hidden');
-        }
+                    if (openMobileSidebar) openMobileSidebar.addEventListener('click', bukaSidebarMobile);
+                    if (closeMobileSidebar) closeMobileSidebar.addEventListener('click', tutupSidebarMobile);
+                    if (mobileSidebarBackdrop) mobileSidebarBackdrop.addEventListener('click', tutupSidebarMobile);
 
-        if (openMobileSidebar) openMobileSidebar.addEventListener('click', bukaSidebarMobile);
-        if (closeMobileSidebar) closeMobileSidebar.addEventListener('click', tutupSidebarMobile);
-        if (mobileSidebarBackdrop) mobileSidebarBackdrop.addEventListener('click', tutupSidebarMobile);
+                    const proposalsData = @json($proposals);
+                    const autoOpenId = @json(request('review_id'));
 
-        const proposalsData = @json($proposals);
-        const autoOpenId = @json(request('review_id'));
+                    const formKeputusanPanel = document.getElementById('formKeputusanPanel');
+                    const panelCatatan = document.getElementById('panelCatatan');
+                    const alertCatatanPopUp = document.getElementById('alertCatatanPopUp');
+                    const alertCatatanText = document.getElementById('alertCatatanText');
 
-        function openPanelPeriksa(item) {
-            document.getElementById('formKeputusanPanel').action = '/dosen/validasi/' + item.id + '/keputusan';
-            document.getElementById('panelNamaMhs').textContent = `${item.user_nama} (${item.user_nim})`;
-            document.getElementById('panelTopik').textContent =
-                `${item.kode_topik ? item.kode_topik + ' - ' : ''}${item.nama_topik || ''}`;
-            document.getElementById('panelJudulTa').textContent = item.judul_ta || '-';
-            document.getElementById('panelKasus').textContent = item.jenis_kasus ?
-                `Studi Kasus / Mitra: ${item.jenis_kasus}` : '';
-            document.getElementById('panelDeskripsi').textContent = item.deskripsi_judul || '-';
-            document.getElementById('panelCatatan').value = item.catatan || '';
+                    function resetPeringatanCatatan() {
+                        if (alertCatatanPopUp) alertCatatanPopUp.classList.add('hidden');
+                        if (panelCatatan) {
+                            panelCatatan.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20', 'bg-rose-50/30');
+                            panelCatatan.classList.add('border-slate-200', 'bg-slate-50/60');
+                        }
+                    }
 
-            const tagsEl = document.getElementById('panelTags');
-            tagsEl.innerHTML = '';
-            if (item.integrasi_sistem) {
-                item.integrasi_sistem.split(',').map(t => t.trim()).filter(Boolean).forEach(tag => {
-                    const span = document.createElement('span');
-                    span.className =
-                        'px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-200/70 text-slate-700';
-                    span.textContent = tag;
-                    tagsEl.appendChild(span);
-                });
-            }
+                    if (panelCatatan) {
+                        panelCatatan.addEventListener('input', () => {
+                            if (panelCatatan.value.trim().length > 0) {
+                                resetPeringatanCatatan();
+                            }
+                        });
+                    }
 
-            const modal = document.getElementById('modalPanelPeriksa');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+                    if (formKeputusanPanel) {
+                        formKeputusanPanel.addEventListener('submit', (e) => {
+                            const tombolDiklik = e.submitter ? e.submitter.value : '';
+                            const isiCatatan = panelCatatan ? panelCatatan.value.trim() : '';
 
-        function closePanelPeriksa() {
-            const modal = document.getElementById('modalPanelPeriksa');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
-        }
+                            if ((tombolDiklik === 'Revisi' || tombolDiklik === 'Ditolak') && isiCatatan === '') {
+                                e.preventDefault();
 
-        if (autoOpenId) {
-            const target = proposalsData.find(p => String(p.id) === String(autoOpenId));
-            if (target) {
-                openPanelPeriksa(target);
-            }
-        }
+                                const labelAksi = tombolDiklik === 'Revisi' ? 'Kembalikan untuk Revisi' : 'Tolak Judul';
+                                if (alertCatatanText) {
+                                    alertCatatanText.textContent =
+                                        `Peringatan: Catatan evaluasi wajib diisi sebelum menekan "${labelAksi}".`;
+                                }
+                                if (alertCatatanPopUp) alertCatatanPopUp.classList.remove('hidden');
 
-        const profileBtn = document.getElementById('profileBtn');
-        const profileDropdown = document.getElementById('profileDropdown');
-        const btnGantiRole = document.getElementById('btnGantiRole');
-        const modalRole = document.getElementById('modalRole');
-        const closeModalRole = document.getElementById('closeModalRole');
-        const modalOverlay = document.getElementById('modalOverlay');
+                                if (panelCatatan) {
+                                    panelCatatan.classList.remove('border-slate-200', 'bg-slate-50/60');
+                                    panelCatatan.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20',
+                                    'bg-rose-50/30');
+                                    panelCatatan.focus();
+                                }
+                            }
+                        });
+                    }
 
-        if (profileBtn && profileDropdown) {
-            profileBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                profileDropdown.classList.toggle('hidden');
-            });
+                    function openPanelPeriksa(item) {
+                        resetPeringatanCatatan();
+                        document.getElementById('formKeputusanPanel').action = '/dosen/validasi/' + item.id + '/keputusan';
+                        document.getElementById('panelNamaMhs').textContent = `${item.user_nama} (${item.user_nim})`;
+                        document.getElementById('panelTopik').textContent =
+                            `${item.kode_topik ? item.kode_topik + ' - ' : ''}${item.nama_topik || ''}`;
+                        document.getElementById('panelJudulTa').textContent = item.judul_ta || '-';
+                        document.getElementById('panelKasus').textContent = item.jenis_kasus ?
+                            `Studi Kasus / Mitra: ${item.jenis_kasus}` : '';
+                        document.getElementById('panelDeskripsi').textContent = item.deskripsi_judul || '-';
+                        document.getElementById('panelCatatan').value = item.catatan || '';
 
-            document.addEventListener('click', (e) => {
-                if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
-                    profileDropdown.classList.add('hidden');
-                }
-            });
-        }
+                        const tagsEl = document.getElementById('panelTags');
+                        tagsEl.innerHTML = '';
+                        if (item.integrasi_sistem) {
+                            item.integrasi_sistem.split(',').map(t => t.trim()).filter(Boolean).forEach(tag => {
+                                const span = document.createElement('span');
+                                span.className =
+                                    'px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-200/70 text-slate-700';
+                                span.textContent = tag;
+                                tagsEl.appendChild(span);
+                            });
+                        }
 
-        if (btnGantiRole && modalRole) {
-            btnGantiRole.addEventListener('click', () => {
-                profileDropdown.classList.add('hidden');
-                modalRole.classList.remove('hidden');
-            });
-        }
+                        const modal = document.getElementById('modalPanelPeriksa');
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
 
-        const tutupModalRole = () => modalRole && modalRole.classList.add('hidden');
-        if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
-        if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
-    </script>
+                    function closePanelPeriksa() {
+                        resetPeringatanCatatan();
+                        const modal = document.getElementById('modalPanelPeriksa');
+                        modal.classList.remove('flex');
+                        modal.classList.add('hidden');
+                    }
+
+                    if (autoOpenId) {
+                        const target = proposalsData.find(p => String(p.id) === String(autoOpenId));
+                        if (target) {
+                            openPanelPeriksa(target);
+                        }
+                    }
+
+                    const profileBtn = document.getElementById('profileBtn');
+                    const profileDropdown = document.getElementById('profileDropdown');
+                    const btnGantiRole = document.getElementById('btnGantiRole');
+                    const modalRole = document.getElementById('modalRole');
+                    const closeModalRole = document.getElementById('closeModalRole');
+                    const modalOverlay = document.getElementById('modalOverlay');
+
+                    if (profileBtn && profileDropdown) {
+                        profileBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            profileDropdown.classList.toggle('hidden');
+                        });
+
+                        document.addEventListener('click', (e) => {
+                            if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+                                profileDropdown.classList.add('hidden');
+                            }
+                        });
+                    }
+
+                    if (btnGantiRole && modalRole) {
+                        btnGantiRole.addEventListener('click', () => {
+                            profileDropdown.classList.add('hidden');
+                            modalRole.classList.remove('hidden');
+                        });
+                    }
+
+                    const tutupModalRole = () => modalRole && modalRole.classList.add('hidden');
+                    if (closeModalRole) closeModalRole.addEventListener('click', tutupModalRole);
+                    if (modalOverlay) modalOverlay.addEventListener('click', tutupModalRole);
+                </script>
 </body>
 
 </html>
